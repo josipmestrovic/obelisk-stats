@@ -1,5 +1,5 @@
-import { existsSync, realpathSync } from "node:fs";
-import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
+import { existsSync, lstatSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 function isInside(root: string, candidate: string): boolean {
   const rel = relative(root, candidate);
@@ -98,5 +98,33 @@ export function resolveWorkspaceOutputDir(
       throw new Error("Output directory must stay inside the workspace");
     }
   }
+  assertNoSymlinkComponents(workspaceRoot, resolved);
   return resolved;
+}
+
+function assertNoSymlinkComponents(workspaceRoot: string, resolved: string): void {
+  const rel = relative(workspaceRoot, resolved);
+  if (rel.length === 0) {
+    return;
+  }
+  let current = workspaceRoot;
+  for (const part of rel.split(/[\\/]/)) {
+    if (part.length === 0 || part === ".") {
+      continue;
+    }
+    current = join(current, part);
+    try {
+      if (lstatSync(current).isSymbolicLink()) {
+        throw new Error("Output directory must not contain symbolic links");
+      }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === "Output directory must not contain symbolic links"
+      ) {
+        throw error;
+      }
+      return;
+    }
+  }
 }

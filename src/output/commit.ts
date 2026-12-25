@@ -174,6 +174,22 @@ function copyGeneratedFiles(
   }
 }
 
+function generatedPathIsSymlink(
+  outputDir: string,
+  files: readonly string[],
+): boolean {
+  for (const name of files) {
+    try {
+      if (lstatSync(join(outputDir, name)).isSymbolicLink()) {
+        return true;
+      }
+    } catch {
+      // Missing generated files are handled by the byte comparison.
+    }
+  }
+  return false;
+}
+
 function relativeOutputPath(
   workspace: string,
   outputDir: string,
@@ -209,7 +225,9 @@ export async function commitGeneratedFiles(
   const stagedSvgs = readGeneratedSvgMap(options.stagingDir, svgNames);
   const stale = staleGeneratedFiles(outputDir, options.files);
   const changed =
-    svgBytesChanged(outputDir, stagedSvgs) || stale.length > 0;
+    svgBytesChanged(outputDir, stagedSvgs) ||
+    stale.length > 0 ||
+    generatedPathIsSymlink(outputDir, options.files);
   if (!changed) {
     return { changed: false, committed: false };
   }

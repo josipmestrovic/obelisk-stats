@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -365,7 +374,7 @@ test("untracked stale generated files are deleted without git add", async () => 
   );
 });
 
-test("commit keeps a configured output directory that is an in-workspace symlink", async () => {
+test("commit rejects an output directory that is an in-workspace symlink", async () => {
   const workspace = mkdtempSync(join(tmpdir(), "obelisk-inws-dirlink-"));
   const stagingDir = join(workspace, "staging");
   mkdirSync(join(workspace, "assets"));
@@ -379,6 +388,56 @@ test("commit keeps a configured output directory that is an in-workspace symlink
   assert.ok(generated.rendered);
   writeOutputs(stagingDir, generated.rendered);
   const log: string[][] = [];
+  await assert.rejects(
+    () =>
+      commitGeneratedFiles({
+        runner: runnerWith((args) => {
+          if (args[0] === "config") {
+            return { code: 0, stdout: "set\n" };
+          }
+          if (args[0] === "ls-remote") {
+            return { code: 2 };
+          }
+          return { code: 0 };
+        }, log),
+        dryRun: false,
+        stagingDir,
+        outputDir: join(workspace, "out"),
+        files: [...Object.keys(generated.rendered.files), "snippet.md"],
+        branch: "metrics",
+        commitMessage: "Update Obelisk stats",
+        githubToken: "ghp_fake_commit_token",
+        workspace,
+        requirePush: true,
+      }),
+    /Output directory must not contain symbolic links/,
+  );
+  assert.equal(existsSync(join(workspace, "assets", "profile.light.svg")), false);
+  assert.equal(
+    log.some((args) => args[0] === "add"),
+    false,
+  );
+});
+
+test("commit replaces a generated file symlink even when the target bytes already match", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-match-filelink-"));
+  const stagingDir = join(workspace, "staging");
+  const outputDir = join(workspace, "out");
+  mkdirSync(outputDir);
+  const generated = await generateObelisk({
+    configPath: writeTempConfig(BASE_CONFIG),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(generated.rendered);
+  writeOutputs(stagingDir, generated.rendered);
+  writeOutputs(outputDir, generated.rendered);
+  const published = join(workspace, "published.svg");
+  writeFileSync(published, readFileSync(join(outputDir, "profile.light.svg")));
+  rmSync(join(outputDir, "profile.light.svg"));
+  symlinkSync(published, join(outputDir, "profile.light.svg"));
+  const log: string[][] = [];
   const result = await commitGeneratedFiles({
     runner: runnerWith((args) => {
       if (args[0] === "config") {
@@ -391,7 +450,7 @@ test("commit keeps a configured output directory that is an in-workspace symlink
     }, log),
     dryRun: false,
     stagingDir,
-    outputDir: join(workspace, "out"),
+    outputDir,
     files: [...Object.keys(generated.rendered.files), "snippet.md"],
     branch: "metrics",
     commitMessage: "Update Obelisk stats",
@@ -399,14 +458,12 @@ test("commit keeps a configured output directory that is an in-workspace symlink
     workspace,
     requirePush: true,
   });
+  assert.equal(result.changed, true);
   assert.equal(result.committed, true);
+  assert.equal(lstatSync(join(outputDir, "profile.light.svg")).isSymbolicLink(), false);
   assert.equal(
     log.some((args) => args[0] === "add" && args.includes("out/profile.light.svg")),
     true,
-  );
-  assert.equal(
-    log.some((args) => args[0] === "add" && args.includes("assets/profile.light.svg")),
-    false,
   );
 });
 
