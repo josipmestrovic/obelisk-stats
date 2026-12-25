@@ -314,6 +314,28 @@ query RepositoryStargazers($id: ID!, $after: String) {
 }
 `;
 
+export const REPOSITORY_LANGUAGES = `
+query RepositoryLanguages($id: ID!, $after: String) {
+  node(id: $id) {
+    ... on Repository {
+      id
+      languages(first: 100, after: $after, orderBy: { field: SIZE, direction: DESC }) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          size
+          node {
+            name
+          }
+        }
+      }
+    }
+  }
+}
+`;
+
 export const GRAPHQL_OPERATIONS = {
   ViewerAndUser: VIEWER_AND_USER,
   OwnedRepositories: OWNED_REPOSITORIES,
@@ -321,6 +343,7 @@ export const GRAPHQL_OPERATIONS = {
   ContributionWindow: CONTRIBUTION_WINDOW,
   ContributionWindowPage: CONTRIBUTION_WINDOW_PAGE,
   RepositoryStargazers: REPOSITORY_STARGAZERS,
+  RepositoryLanguages: REPOSITORY_LANGUAGES,
 } as const;
 
 export type GraphQLOperationName = keyof typeof GRAPHQL_OPERATIONS;

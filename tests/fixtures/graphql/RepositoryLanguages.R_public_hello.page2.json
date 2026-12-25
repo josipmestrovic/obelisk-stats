@@ -1,0 +1,9 @@
+{
+  "node": {
+    "id": "R_public_hello",
+    "languages": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "edges": [{ "size": 50, "node": { "name": "Rust" } }]
+    }
+  }
+}

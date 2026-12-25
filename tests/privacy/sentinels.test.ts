@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runDataPipeline } from "../../src/cli.js";
+import { main, runDataPipeline } from "../../src/cli.js";
 import { GitHubClientError } from "../../src/github/client.js";
 import { createLogger } from "../../src/privacy/log.js";
 import {
@@ -60,6 +60,13 @@ test("GraphQL failure error path contains none of the sentinel strings", async (
     },
   );
   scanUnknown(logger.buffer, "graphql failure logs", PRIVACY_SENTINELS);
+});
+
+test("missing --as-of value is rejected", async () => {
+  await assert.rejects(
+    () => main(["--internal-fetch-redact", "--as-of"]),
+    /Missing --as-of value/,
+  );
 });
 
 test("logger redacts sentinel strings even if a caller passes them", () => {

@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { PluginId } from "../config/types.js";
 import { PLUGIN_IDS } from "../config/types.js";
 import { longestStreak } from "../github/aggregates.js";
@@ -166,7 +167,7 @@ export function redactPluginAggregates(
   followers: number,
 ): PrivacySafePluginDataset {
   const sorted = [...aggregates.repositories].sort((left, right) =>
-    left.nameWithOwner.localeCompare(right.nameWithOwner),
+    compareText(left.nameWithOwner, right.nameWithOwner),
   );
   const indexById = new Map<string, number>();
   const repositories = sorted.map((repository, opaqueIndex) => {
@@ -183,7 +184,7 @@ export function redactPluginAggregates(
     events.push({ starredAt: event.starredAt, opaqueIndex });
   }
   events.sort((left, right) => {
-    const byTime = left.starredAt.localeCompare(right.starredAt);
+    const byTime = compareText(left.starredAt, right.starredAt);
     if (byTime !== 0) {
       return byTime;
     }

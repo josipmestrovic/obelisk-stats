@@ -92,6 +92,18 @@ Used only when a by-repository contribution connection reports another page. Pag
 - `pullRequestContributions(first: 100, after: $pullRequestAfter)` with the same page fields, plus `nodes.pullRequest.repository.id`, `nameWithOwner`, and `isPrivate`
 - `pullRequestReviewContributions(first: 100, after: $reviewAfter)` with the same page fields, plus `nodes.repository.id`, `nameWithOwner`, and `isPrivate`
 
+## `RepositoryLanguages`
+
+Variables: `$id`, `$after`
+
+Used only when a repository `languages` connection reports another page. The repository is addressed by GraphQL node id.
+
+- `node.id`
+- `node.languages(first: 100, after: $after, orderBy: { field: SIZE, direction: DESC }).pageInfo.hasNextPage`
+- `node.languages.pageInfo.endCursor`
+- `node.languages.edges.size`
+- `node.languages.edges.node.name`
+
 ## `RepositoryStargazers`
 
 Variables: `$id`, `$after`

@@ -8,3 +8,4 @@ All notable changes to this project are documented in this file by hand. This re
 
 - Phase 1 skeleton: TypeScript package, schema stub, CI, composite action stub, example config, and third-party notices.
 - Phase 2 data layer: config loader, full JSON Schema, static GraphQL queries, `exclude_repos`, privacy redaction, and sentinel tests.
+- Phase 2 review fixes: language pagination, star history clipped to `as_of`, deterministic sorts, and privacy-safe error messages.

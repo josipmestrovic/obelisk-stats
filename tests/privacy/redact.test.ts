@@ -24,6 +24,24 @@ test("include_private false drops private numeric contribution as well", async (
   scanUnknown(dataset, "redacted dataset", PRIVACY_SENTINELS);
 });
 
+test("include_private false ignores private-only languages in group collision checks", async () => {
+  const dataset = await runDataPipeline({
+    configPath: writeTempConfig({
+      ...BASE_CONFIG,
+      include_private: false,
+      plugins: {
+        languages: {
+          groups: { Python: ["Rust"] },
+        },
+      },
+    }),
+    asOf: "2026-06-15T12:00:00.000Z",
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.equal(dataset.global.languages.Python, undefined);
+});
+
 test("include_private true keeps private numeric contribution and still drops identifiers", async () => {
   const dataset = await runDataPipeline({
     configPath: writeTempConfig({ ...BASE_CONFIG, include_private: true }),

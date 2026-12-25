@@ -24,6 +24,7 @@ test("planned operations are all present as static strings", () => {
     "ContributionWindow",
     "ContributionWindowPage",
     "OwnedRepositories",
+    "RepositoryLanguages",
     "RepositoryStargazers",
     "ViewerAndUser",
   ]);
