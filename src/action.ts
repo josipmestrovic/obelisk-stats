@@ -133,6 +133,7 @@ async function runGenerateStep(runtime: ActionRuntime): Promise<ActionOutputs> {
       outputDir: resolveWorkspaceOutputDir(
         inputs.workspace,
         generated.config.output.dir,
+        { rejectSymlinks: false },
       ),
       stagingDir: defaultStagingDir(env),
       branch: generated.config.output.branch,
@@ -158,6 +159,7 @@ async function runGenerateStep(runtime: ActionRuntime): Promise<ActionOutputs> {
   const outputDir = resolveWorkspaceOutputDir(
     inputs.workspace,
     generated.config.output.dir,
+    { rejectSymlinks: false },
   );
   const outputs = formatActionOutputs({
     changed: written.svgChanged,

@@ -69,6 +69,7 @@ export function relativePathInsideWorkspace(
 export function resolveWorkspaceOutputDir(
   workspace: string,
   dir: string,
+  options?: { rejectSymlinks?: boolean },
 ): string {
   if (dir.length === 0) {
     throw new Error("Output directory must stay inside the workspace");
@@ -98,7 +99,9 @@ export function resolveWorkspaceOutputDir(
       throw new Error("Output directory must stay inside the workspace");
     }
   }
-  assertNoSymlinkComponents(workspaceRoot, resolved);
+  if (options?.rejectSymlinks !== false) {
+    assertNoSymlinkComponents(workspaceRoot, resolved);
+  }
   return resolved;
 }
 

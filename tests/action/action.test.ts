@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  mkdirSync,
   mkdtempSync,
   readFileSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -120,6 +122,30 @@ test("action outputs and dry-run contain no privacy sentinel strings", async () 
   assert.match(outputs.filtered_items, /commits\.total_commits/);
   assert.match(outputs.filtered_items, /commits\.highest_day/);
   assert.match(stdout, /matched_private: 1/);
+});
+
+test("action generate does not reject a source-branch output directory symlink", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-action-src-link-"));
+  mkdirSync(join(workspace, "assets"));
+  symlinkSync(join(workspace, "assets"), join(workspace, "metrics"));
+  const configPath = writeTempConfig({
+    ...BASE_CONFIG,
+    output: { dir: "metrics", branch: "metrics" },
+  });
+  const outputs = await runAction({
+    env: {
+      GITHUB_WORKSPACE: workspace,
+      GITHUB_OUTPUT: join(workspace, "github-output.txt"),
+      OBELISK_CONFIG: configPath,
+      OBELISK_AS_OF: FIXTURE_AS_OF,
+      OBELISK_STATE_PATH: join(workspace, "state.json"),
+      OBELISK_STAGING_DIR: join(workspace, "staging"),
+      OBELISK_TOKEN: "ghp_action_data_token",
+    },
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.equal(outputs.files.includes("profile.light.svg"), true);
 });
 
 test("commit helper uses a fake git runner and scans the commit message", async () => {
