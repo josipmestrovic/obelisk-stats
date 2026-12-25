@@ -44,7 +44,9 @@ Fetch progress is logged only after redaction. Token values are never logged.
 
 ## GraphQL
 
-Every operation is a static string in `src/github/queries.ts`. Repository-specific follow-up queries use node ids collected from earlier queries. Private names are never interpolated into query text.
+Every GraphQL operation is a static string in `src/github/queries.ts`. Repository-specific follow-up queries use node ids collected from earlier queries. Private names are never interpolated into query text.
+
+When `include_private` is `false`, Obelisk does not query `viewer` and requests only public repositories. GraphQL failures log the operation name, HTTP status, and sanitized error type, code, and field path. Tokens, repository names, descriptions, and other private metadata stay out of those messages.
 
 See [`docs/data-fetched.md`](data-fetched.md) for every GraphQL field requested.
 

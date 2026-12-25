@@ -29,7 +29,7 @@ Buckets are monthly and timezone-aware. The series is unlabeled. There is no leg
 
 ## Data source
 
-`starredAt` events from remaining repositories, addressed by GraphQL node id after the exclude step. Events after `as_of` are omitted.
+`starredAt` events from remaining repositories, addressed by GraphQL node id after the exclude step. Events after `as_of` are omitted. When GraphQL stargazer listing is forbidden for the current token, public daily star-history counts are used instead.
 
 ## Privacy
 

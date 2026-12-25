@@ -88,7 +88,8 @@ The repository example in [`examples/obelisk.yml`](../examples/obelisk.yml) enab
 
 ## Secrets and workflow
 
-- Human creates a read-only PAT and stores it as `OBELISK_TOKEN`.
+- When `include_private` is `false`, the workflow `GITHUB_TOKEN` can be the data token for public profile data.
+- Store a read-only PAT as `OBELISK_TOKEN` when `include_private` is `true`.
 - The workflow `GITHUB_TOKEN` remains the commit token.
 - Caller workflow permissions stay `contents: write`.
 - Pin the Action to the phase-5 merge SHA once that SHA exists. Until then the profile-repo plan uses `PHASE5_SHA`.

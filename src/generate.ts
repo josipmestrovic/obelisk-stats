@@ -7,11 +7,12 @@ import {
   createGitHubClient,
   createHttpTransport,
   GitHubClientError,
+  publicGitHubClientMessage,
 } from "./github/client.js";
 import type { GraphQLTransport } from "./github/client.js";
 import {
   applyExcludeRepos,
-  remainingRepositoryIdsAfterGlobalExclude,
+  remainingRepositoriesAfterGlobalExclude,
 } from "./github/exclude-repos.js";
 import type { ExcludeMatchResult } from "./github/types.js";
 import {
@@ -19,6 +20,10 @@ import {
   fetchRawDataset,
   fetchStarEvents,
 } from "./github/fetch.js";
+import {
+  createStarHistoryClient,
+  type StarHistoryClient,
+} from "./github/star-history.js";
 import { buildAllPluginCards } from "./plugins/index.js";
 import type { PluginCardModel } from "./plugins/types.js";
 import { createLogger, publicErrorMessage } from "./privacy/log.js";
@@ -43,6 +48,7 @@ export interface PipelineOptions {
   clock?: Clock;
   token?: string;
   transport?: GraphQLTransport;
+  starHistory?: StarHistoryClient;
   logger?: Logger;
   theme?: Theme;
 }
@@ -104,10 +110,18 @@ export async function runPrivacyPipeline(
   if (options.transport === undefined) {
     resolveDataToken(options.token);
   }
+  const dataToken =
+    options.transport === undefined
+      ? resolveDataToken(options.token)
+      : options.token;
   const transport =
-    options.transport ??
-    createHttpTransport(resolveDataToken(options.token));
+    options.transport ?? createHttpTransport(resolveDataToken(options.token));
   const client = createGitHubClient(transport);
+  const starHistory =
+    options.starHistory ??
+    (dataToken !== undefined && dataToken.length > 0
+      ? createStarHistoryClient(dataToken)
+      : undefined);
 
   let forbidden: string[] = [];
   try {
@@ -115,16 +129,28 @@ export async function runPrivacyPipeline(
       client,
       config.user,
       asOf,
+      config.includePrivate,
     );
     forbidden = privateIdentifiersFromRaw(rawWithoutStars);
     logger.setForbidden(forbidden);
 
-    const remainingIds = remainingRepositoryIdsAfterGlobalExclude(
+    const remainingRepositories = remainingRepositoriesAfterGlobalExclude(
       rawWithoutStars,
       config,
+    ).filter(
+      (repository) => config.includePrivate || repository.isPrivate === false,
     );
-    const stars = await fetchStarEvents(client, remainingIds, asOf);
-    const raw = attachStarEvents(rawWithoutStars, stars);
+    const starResult = await fetchStarEvents(
+      client,
+      remainingRepositories,
+      asOf,
+      starHistory,
+    );
+    const raw = attachStarEvents(
+      rawWithoutStars,
+      starResult.events,
+      starResult.countedRepositoryIds,
+    );
     const excluded = applyExcludeRepos(raw, config);
 
     const languageNames = new Set<string>();
@@ -201,8 +227,12 @@ export async function runPrivacyPipeline(
     };
   } catch (error) {
     if (error instanceof GitHubClientError) {
-      logger.error("GitHub GraphQL request failed");
-      throw new GitHubClientError("GitHub GraphQL request failed");
+      const safeMessage = publicErrorMessage(
+        publicGitHubClientMessage(error.message),
+        forbidden,
+      );
+      logger.error(safeMessage);
+      throw new GitHubClientError(safeMessage, error.details);
     }
     const rawMessage =
       error instanceof Error ? error.message : "Obelisk data pipeline failed";

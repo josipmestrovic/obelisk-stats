@@ -27,12 +27,103 @@ query ViewerAndUser($login: String!) {
 }
 `;
 
+export const USER_PROFILE = `
+query UserProfile($login: String!) {
+  user(login: $login) {
+    login
+    createdAt
+    followers {
+      totalCount
+    }
+    following {
+      totalCount
+    }
+    organizations {
+      totalCount
+    }
+    contributionsCollection {
+      contributionYears
+    }
+  }
+}
+`;
+
+export const USER_PROFILE_WITHOUT_ORGANIZATIONS = `
+query UserProfileWithoutOrganizations($login: String!) {
+  user(login: $login) {
+    login
+    createdAt
+    followers {
+      totalCount
+    }
+    following {
+      totalCount
+    }
+    contributionsCollection {
+      contributionYears
+    }
+  }
+}
+`;
+
 export const OWNED_REPOSITORIES = `
 query OwnedRepositories($login: String!, $after: String) {
   user(login: $login) {
     repositories(
       first: 100
       after: $after
+      ownerAffiliations: [OWNER]
+      orderBy: { field: UPDATED_AT, direction: DESC }
+    ) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        id
+        name
+        nameWithOwner
+        isPrivate
+        isFork
+        description
+        url
+        stargazerCount
+        forkCount
+        owner {
+          login
+        }
+        repositoryTopics(first: 20) {
+          nodes {
+            topic {
+              name
+            }
+          }
+        }
+        languages(first: 100, orderBy: { field: SIZE, direction: DESC }) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            size
+            node {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}
+`;
+
+export const OWNED_REPOSITORIES_PUBLIC = `
+query OwnedRepositoriesPublic($login: String!, $after: String) {
+  user(login: $login) {
+    repositories(
+      first: 100
+      after: $after
+      privacy: PUBLIC
       ownerAffiliations: [OWNER]
       orderBy: { field: UPDATED_AT, direction: DESC }
     ) {
@@ -85,6 +176,58 @@ query ContributedRepositories($login: String!, $after: String) {
       first: 100
       after: $after
       includeUserRepositories: true
+      contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, PULL_REQUEST_REVIEW]
+    ) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        id
+        name
+        nameWithOwner
+        isPrivate
+        isFork
+        description
+        url
+        stargazerCount
+        forkCount
+        owner {
+          login
+        }
+        repositoryTopics(first: 20) {
+          nodes {
+            topic {
+              name
+            }
+          }
+        }
+        languages(first: 100, orderBy: { field: SIZE, direction: DESC }) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            size
+            node {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}
+`;
+
+export const CONTRIBUTED_REPOSITORIES_PUBLIC = `
+query ContributedRepositoriesPublic($login: String!, $after: String) {
+  user(login: $login) {
+    repositoriesContributedTo(
+      first: 100
+      after: $after
+      includeUserRepositories: true
+      privacy: PUBLIC
       contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, PULL_REQUEST_REVIEW]
     ) {
       pageInfo {
@@ -379,8 +522,12 @@ query RepositoryLanguages($id: ID!, $after: String) {
 
 export const GRAPHQL_OPERATIONS = {
   ViewerAndUser: VIEWER_AND_USER,
+  UserProfile: USER_PROFILE,
+  UserProfileWithoutOrganizations: USER_PROFILE_WITHOUT_ORGANIZATIONS,
   OwnedRepositories: OWNED_REPOSITORIES,
+  OwnedRepositoriesPublic: OWNED_REPOSITORIES_PUBLIC,
   ContributedRepositories: CONTRIBUTED_REPOSITORIES,
+  ContributedRepositoriesPublic: CONTRIBUTED_REPOSITORIES_PUBLIC,
   ContributionWindow: CONTRIBUTION_WINDOW,
   IssueContributionsPage: ISSUE_CONTRIBUTIONS_PAGE,
   PullRequestContributionsPage: PULL_REQUEST_CONTRIBUTIONS_PAGE,

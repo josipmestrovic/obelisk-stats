@@ -38,10 +38,27 @@ export function createFixtureTransport(
         throw new GitHubClientError(options.failWith);
       }
 
-      if (operation === "ViewerAndUser") {
-        return readFixture("ViewerAndUser.json") as T;
+      if (
+        operation === "ViewerAndUser" ||
+        operation === "UserProfile" ||
+        operation === "UserProfileWithoutOrganizations"
+      ) {
+        const fixture = readFixture("ViewerAndUser.json") as {
+          viewer?: { login: string };
+          user: { organizations: { totalCount: number } };
+        };
+        if (operation !== "ViewerAndUser") {
+          delete fixture.viewer;
+        }
+        if (operation === "UserProfileWithoutOrganizations") {
+          fixture.user.organizations.totalCount = 0;
+        }
+        return fixture as T;
       }
-      if (operation === "OwnedRepositories") {
+      if (
+        operation === "OwnedRepositories" ||
+        operation === "OwnedRepositoriesPublic"
+      ) {
         const after = asString(variables.after);
         return readFixture(
           after === "owned-cursor-1"
@@ -49,7 +66,10 @@ export function createFixtureTransport(
             : "OwnedRepositories.page1.json",
         ) as T;
       }
-      if (operation === "ContributedRepositories") {
+      if (
+        operation === "ContributedRepositories" ||
+        operation === "ContributedRepositoriesPublic"
+      ) {
         return readFixture("ContributedRepositories.json") as T;
       }
       if (operation === "ContributionWindow") {
