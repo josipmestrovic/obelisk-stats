@@ -1,6 +1,24 @@
 import { DEFAULT_COMMIT_MESSAGE } from "../config/defaults.js";
 import type { PrivacySafeDataset, PublicRepositoryView } from "../privacy/redact.js";
-import { findSentinel } from "../privacy/sentinels.js";
+
+export interface CommitMessageDataset {
+  privateIdentifiers: readonly string[];
+  publicNames: readonly string[];
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function containsWholeToken(message: string, value: string): boolean {
+  if (value.length === 0) {
+    return false;
+  }
+  const pattern = new RegExp(
+    `(^|[^A-Za-z0-9_.-])${escapeRegExp(value)}([^A-Za-z0-9_.-]|$)`,
+  );
+  return pattern.test(message);
+}
 
 export function publicRepositoryNames(dataset: PrivacySafeDataset): string[] {
   const names = new Set<string>();
@@ -29,16 +47,42 @@ export function publicRepositoryNames(dataset: PrivacySafeDataset): string[] {
   return [...names].filter((value) => value.length > 0);
 }
 
+export function commitMessageDataset(
+  dataset: PrivacySafeDataset,
+  privateIdentifiers: readonly string[],
+): CommitMessageDataset {
+  return {
+    privateIdentifiers,
+    publicNames: publicRepositoryNames(dataset),
+  };
+}
+
 export function commitMessageContainsDataset(
   message: string,
-  datasetValues: readonly string[],
+  datasetValues: CommitMessageDataset,
 ): boolean {
-  return findSentinel(message, datasetValues) !== undefined;
+  for (const value of datasetValues.privateIdentifiers) {
+    if (value.length > 0 && message.includes(value)) {
+      return true;
+    }
+  }
+  for (const value of datasetValues.publicNames) {
+    if (value.includes("/") || value.includes("://")) {
+      if (message.includes(value)) {
+        return true;
+      }
+      continue;
+    }
+    if (containsWholeToken(message, value)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function assertCommitMessageSafe(
   message: string,
-  datasetValues: readonly string[],
+  datasetValues: CommitMessageDataset,
 ): void {
   if (commitMessageContainsDataset(message, datasetValues)) {
     throw new Error("Commit message must not contain repository data");
@@ -47,7 +91,7 @@ export function assertCommitMessageSafe(
 
 export function resolveCommitMessage(
   configured: string | undefined,
-  datasetValues: readonly string[],
+  datasetValues: CommitMessageDataset,
 ): string {
   const message =
     configured !== undefined && configured.length > 0

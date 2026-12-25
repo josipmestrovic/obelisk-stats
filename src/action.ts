@@ -3,6 +3,10 @@ import { pathToFileURL } from "node:url";
 import { loadConfigFile } from "./config/load.js";
 import type { GraphQLTransport } from "./github/client.js";
 import { generateObelisk } from "./generate.js";
+import {
+  assertCommitMessageSafe,
+  commitMessageDataset,
+} from "./output/commit-message.js";
 import { filteredItemIds } from "./output/dry-run.js";
 import {
   commitGeneratedFiles,
@@ -14,6 +18,7 @@ import {
   writeGitHubOutputs,
 } from "./output/github-output.js";
 import type { ActionOutputs } from "./output/github-output.js";
+import { resolveWorkspaceOutputDir } from "./output/paths.js";
 import {
   defaultStagingDir,
   defaultStatePath,
@@ -125,7 +130,10 @@ async function runGenerateStep(runtime: ActionRuntime): Promise<ActionOutputs> {
     writeActionState(defaultStatePath(env), {
       dryRun: true,
       files,
-      outputDir: resolveFromWorkspace(inputs.workspace, generated.config.output.dir),
+      outputDir: resolveWorkspaceOutputDir(
+        inputs.workspace,
+        generated.config.output.dir,
+      ),
       stagingDir: defaultStagingDir(env),
       branch: generated.config.output.branch,
       commitMessage: generated.config.output.commitMessage,
@@ -140,9 +148,14 @@ async function runGenerateStep(runtime: ActionRuntime): Promise<ActionOutputs> {
     throw new Error("Obelisk render produced no output");
   }
 
+  assertCommitMessageSafe(
+    generated.config.output.commitMessage,
+    commitMessageDataset(generated.dataset, generated.forbidden),
+  );
+
   const stagingDir = defaultStagingDir(env);
   const written = writeOutputs(stagingDir, generated.rendered);
-  const outputDir = resolveFromWorkspace(
+  const outputDir = resolveWorkspaceOutputDir(
     inputs.workspace,
     generated.config.output.dir,
   );
@@ -188,6 +201,7 @@ async function runCommitStep(runtime: ActionRuntime): Promise<ActionOutputs> {
     commitMessage: state.commitMessage || loaded.config.output.commitMessage,
     githubToken: env.GITHUB_TOKEN,
     workspace: inputs.workspace,
+    requirePush: true,
   });
   const outputs = formatActionOutputs({
     changed: result.changed,

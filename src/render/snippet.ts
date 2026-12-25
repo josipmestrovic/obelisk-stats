@@ -3,6 +3,14 @@ import type { Theme } from "../config/types.js";
 export const SNIPPET_START = "<!-- OBELISK:START -->";
 export const SNIPPET_END = "<!-- OBELISK:END -->";
 
+export function snippetAssetPath(dir: string, fileName: string): string {
+  const normalized = dir.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+  if (normalized.length === 0 || normalized === ".") {
+    return fileName;
+  }
+  return `${normalized}/${fileName}`;
+}
+
 export function rawGithubUrl(
   user: string,
   branch: string,
@@ -15,9 +23,19 @@ export function renderSnippet(options: {
   user: string;
   branch: string;
   theme: Theme;
+  dir?: string;
 }): string {
-  const light = rawGithubUrl(options.user, options.branch, "profile.light.svg");
-  const dark = rawGithubUrl(options.user, options.branch, "profile.dark.svg");
+  const dir = options.dir ?? ".";
+  const light = rawGithubUrl(
+    options.user,
+    options.branch,
+    snippetAssetPath(dir, "profile.light.svg"),
+  );
+  const dark = rawGithubUrl(
+    options.user,
+    options.branch,
+    snippetAssetPath(dir, "profile.dark.svg"),
+  );
   const lines = [SNIPPET_START];
   if (options.theme === "both") {
     lines.push("<picture>");

@@ -185,9 +185,10 @@ export function formatDryRunReport(input: DryRunInput): string {
 
     if (summary.plugin === "languages") {
       const languagePlugin = config.plugins.languages;
+      const canonical = languageLabels(dataset, config);
       const excludedLabels =
         languagePlugin.include !== undefined
-          ? summary.hidden
+          ? canonical.filter((label) => !languagePlugin.include?.includes(label))
           : (languagePlugin.exclude ?? []);
       const groupLabels = Object.keys(languagePlugin.groups);
       lines.push(

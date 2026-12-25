@@ -56,6 +56,7 @@ export function renderOutputs(
       user: config.user,
       branch: config.output.branch,
       theme: config.theme,
+      dir: config.output.dir,
     }),
   };
 }

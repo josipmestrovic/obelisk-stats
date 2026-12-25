@@ -34,7 +34,6 @@ import { resolveAsOf, systemClock } from "./time/clock.js";
 import type { Clock } from "./time/clock.js";
 import { formatDryRunReport } from "./output/dry-run.js";
 import type { PrivacySafeExclude } from "./output/dry-run.js";
-import { assertCommitMessageSafe, publicRepositoryNames } from "./output/commit-message.js";
 
 export type { PrivacySafeExclude };
 
@@ -189,11 +188,6 @@ export async function runPrivacyPipeline(
     logger.info(
       `exclude matched_public=${safe.exclude.matchedPublic.length} matched_private=${safe.exclude.matchedPrivateCount} unmatched=${safe.exclude.unmatchedCount}`,
     );
-
-    assertCommitMessageSafe(config.output.commitMessage, [
-      ...forbidden,
-      ...publicRepositoryNames(safe),
-    ]);
 
     return {
       dataset: safe,

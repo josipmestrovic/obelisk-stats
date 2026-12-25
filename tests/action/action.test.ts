@@ -47,6 +47,9 @@ function recordingRunner(log: string[][]): GitRunner {
           stderr: "",
         };
       }
+      if (args[0] === "ls-remote") {
+        return { code: 2, stdout: "", stderr: "" };
+      }
       return { code: 0, stdout: "", stderr: "" };
     },
   };
