@@ -1,13 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="495" height="188" viewBox="0 0 495 188" role="img" aria-label="Achievements">
-<rect x="0.5" y="0.5" width="494" height="187" fill="#ffffff" rx="8" stroke="#d0d7de"/>
-<text x="16" y="24" fill="#24292f" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Achievements</text>
-<rect x="16" y="44" width="463" height="44" fill="#f6f8fa" rx="6" stroke="#d0d7de"/>
-<text x="30" y="71" fill="#57606a" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700">C</text>
-<text x="60" y="64" fill="#24292f" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Followers</text>
-<text x="60" y="80" fill="#57606a" font-size="12" font-family="Segoe UI, Helvetica, Arial, sans-serif">12</text>
-<rect x="16" y="96" width="463" height="44" fill="#f6f8fa" rx="6" stroke="#d0d7de"/>
-<text x="30" y="123" fill="#57606a" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700">C</text>
-<text x="60" y="116" fill="#24292f" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Languages</text>
-<text x="60" y="132" fill="#57606a" font-size="12" font-family="Segoe UI, Helvetica, Arial, sans-serif">4</text>
-<text x="247.5" y="178" fill="#57606a" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">made with Obelisk</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="102" viewBox="0 0 495 102" role="img" aria-label="Achievements">
+<rect x="0.5" y="0.5" width="494" height="101" fill="#ffffff" rx="4" stroke="#d0d7de"/>
+<path d="M5 2.25h6v1.35h1.55c.97 0 1.7.78 1.7 1.75 0 1.55-1.05 2.85-2.5 3.2A3.85 3.85 0 0 1 8.7 11.2v1.15h1.85v1.4H5.45v-1.4H7.3V11.2A3.85 3.85 0 0 1 4.25 8.55 3.15 3.15 0 0 1 1.75 5.35c0-.97.73-1.75 1.7-1.75H5V2.25Zm0 2.7H3.45a.35.35 0 0 0-.35.35c0 .8.5 1.45 1.2 1.7.2-.7.4-1.4.7-2.05Zm6 0c.3.65.5 1.35.7 2.05.7-.25 1.2-.9 1.2-1.7a.35.35 0 0 0-.35-.35H11Z" fill="#59636e" transform="translate(14 12) scale(1)"/>
+<text x="38" y="25" fill="#1f2328" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Achievements</text>
+<rect x="14" y="46" width="229.5" height="36" fill="#f6f8fa" rx="4" stroke="#d0d7de"/>
+<text x="24" y="69" fill="#59636e" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700">C</text>
+<path d="M6 3.25a2.15 2.15 0 1 0 0 4.3 2.15 2.15 0 0 0 0-4.3Zm4.7.45a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM2.35 12.15c0-1.85 1.7-3.2 3.65-3.2s3.65 1.35 3.65 3.2v.6H2.35v-.6Zm7.55-.15c.45-1 1.4-1.7 2.7-1.7 1.55 0 2.9 1.05 2.9 2.4v.55H9.7c.12-.4.16-.82.2-1.25Z" fill="#59636e" transform="translate(42 56) scale(0.875)"/>
+<text x="60" y="62" fill="#1f2328" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Followers</text>
+<text x="60" y="76" fill="#59636e" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif">12</text>
+<rect x="251.5" y="46" width="229.5" height="36" fill="#f6f8fa" rx="4" stroke="#d0d7de"/>
+<text x="261.5" y="69" fill="#59636e" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700">C</text>
+<path d="M5.7 3.4 1.85 8 5.7 12.6l1.15-1.05L4.05 8l2.8-3.55L5.7 3.4Zm4.6 0-1.15 1.05L11.95 8l-2.8 3.55 1.15 1.05L14.15 8 10.3 3.4Z" fill="#59636e" transform="translate(279.5 56) scale(0.875)"/>
+<text x="297.5" y="62" fill="#1f2328" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Languages</text>
+<text x="297.5" y="76" fill="#59636e" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif">4</text>
 </svg>

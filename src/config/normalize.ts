@@ -2,6 +2,7 @@ import { isValidTimeZone } from "../time/clock.js";
 import {
   DEFAULT_COLUMNS,
   DEFAULT_COMMIT_MESSAGE,
+  DEFAULT_EXCLUDE_FORKS,
   DEFAULT_EXCLUDE_REPOS,
   DEFAULT_INCLUDE_PRIVATE,
   DEFAULT_LANGUAGE_GROUPS,
@@ -220,6 +221,7 @@ export function normalizeConfig(raw: RawObeliskConfig): {
     theme: raw.theme ?? DEFAULT_THEME,
     columns: raw.columns ?? DEFAULT_COLUMNS,
     excludeRepos,
+    excludeForks: raw.exclude_forks ?? DEFAULT_EXCLUDE_FORKS,
     output: {
       branch: raw.output?.branch ?? DEFAULT_OUTPUT_BRANCH,
       dir: raw.output?.dir ?? DEFAULT_OUTPUT_DIR,

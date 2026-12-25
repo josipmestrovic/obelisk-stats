@@ -77,6 +77,23 @@
             "pageInfo": { "hasNextPage": false, "endCursor": null },
             "edges": [{ "size": 100, "node": { "name": "Go" } }]
           }
+        },
+        {
+          "id": "R_advisory_fixture",
+          "name": "advisory-fixture",
+          "nameWithOwner": "other-org/advisory-fixture",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "High-star contributed fixture repository",
+          "url": "https://github.com/other-org/advisory-fixture",
+          "stargazerCount": 2500,
+          "forkCount": 900,
+          "owner": { "login": "other-org" },
+          "repositoryTopics": { "nodes": [] },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 40, "node": { "name": "Go" } }]
+          }
         }
       ]
     }

@@ -5,10 +5,63 @@ import { renderCalendarCard } from "../../src/render/cards/calendar.js";
 import { renderLanguagesCard } from "../../src/render/cards/languages.js";
 import { renderProfileCard } from "../../src/render/cards/profile.js";
 import { renderRepositoriesCard } from "../../src/render/cards/repositories.js";
+import { renderCommitsCard } from "../../src/render/cards/commits.js";
 import { renderStargazersCard } from "../../src/render/cards/stargazers.js";
+import { renderStreaksCard } from "../../src/render/cards/streaks.js";
 import { CARD_PADDING } from "../../src/render/layout.js";
 import { loadFixtureDataset } from "../helpers/pipeline.js";
 import { buildCalendarCard } from "../../src/plugins/calendar.js";
+
+test("commits strip stays balanced for one, two, and three metrics", () => {
+  const items = [
+    { id: "total_commits" as const, label: "Total commits", value: 1874, kind: "integer" as const },
+    { id: "avg_per_day" as const, label: "Average per day", value: 3.02, kind: "average" as const },
+    { id: "highest_day" as const, label: "Highest day", value: 41, kind: "integer" as const },
+  ];
+  for (const count of [1, 2, 3]) {
+    const svg = renderCommitsCard(
+      {
+        plugin: "commits",
+        title: "Commits",
+        empty: false,
+        emptyMessage: null,
+        items: items.slice(0, count),
+      },
+      "light",
+    );
+    const centers = [...svg.matchAll(/text-anchor="middle">([^<]+)<\/text>/g)].map(
+      (match) => match[1],
+    );
+    assert.equal(centers.length >= count * 2, true);
+    assert.equal(svg.includes("made with Obelisk"), false);
+  }
+});
+
+test("streaks card shows hero day labels and a weekly area sparkline", () => {
+  const svg = renderStreaksCard(
+    {
+      plugin: "streaks",
+      title: "Streaks",
+      empty: false,
+      emptyMessage: null,
+      items: [
+        { id: "current_streak", label: "Current streak", value: 34 },
+        { id: "longest_streak", label: "Longest streak", value: 34 },
+        { id: "active_days", label: "Active days", value: 85 },
+      ],
+      currentStreak: 34,
+      longestStreak: 34,
+      activeDays: 85,
+      weekly: [10, 12, 9, 20, 18, 22, 30, 28, 40, 36, 44, 41],
+      weekTotal: 41,
+    },
+    "light",
+  );
+  assert.equal(svg.includes("34 days"), true);
+  assert.equal(svg.includes("contributions / week"), true);
+  assert.equal(svg.includes("linearGradient"), true);
+  assert.equal(svg.includes("made with Obelisk"), false);
+});
 
 test("long language labels are truncated before the share bars", () => {
   const svg = renderLanguagesCard(
@@ -79,7 +132,7 @@ test("flat calendar stays inside the card padding on a 495-pixel card", async ()
   assert.equal(Math.max(...rights) <= 495 - CARD_PADDING, true);
 });
 
-test("one-column profile places the next card below the calendar", async () => {
+test("one-column profile places the calendar after stargazers", async () => {
   const { dataset, config } = await loadFixtureDataset({
     columns: 1,
     theme: "light",
@@ -98,7 +151,7 @@ test("one-column profile places the next card below the calendar", async () => {
   assert.ok(calendarEmbed?.[1]);
   assert.ok(stargazersEmbed?.[1]);
   assert.equal(
-    Number(stargazersEmbed[1]) >= Number(calendarEmbed[1]) + calendarHeight,
+    Number(calendarEmbed[1]) >= Number(stargazersEmbed[1]),
     true,
   );
   const profileHeight = Number(/height="([^"]+)"/.exec(profile)?.[1]);
@@ -106,6 +159,29 @@ test("one-column profile places the next card below the calendar", async () => {
     profileHeight >= Number(calendarEmbed[1]) + calendarHeight,
     true,
   );
+});
+
+test("two-column profile pairs cards at equal height and keeps one footer", async () => {
+  const { dataset, config } = await loadFixtureDataset({
+    columns: 2,
+    theme: "light",
+  });
+  const models = buildAllPluginCards(dataset, config);
+  const profile = renderProfileCard(models, "light", 2);
+  const embeds = [
+    ...profile.matchAll(
+      /<svg x="([^"]+)" y="([^"]+)"[^>]*width="([^"]+)" height="([^"]+)"[^>]*aria-label="([^"]+)"/g,
+    ),
+  ];
+  const commits = embeds.find((match) => match[5] === "Commits");
+  const activity = embeds.find((match) => match[5] === "Activity");
+  const calendar = embeds.find((match) => match[5] === "Calendar");
+  const stargazers = embeds.find((match) => match[5] === "Stargazers");
+  assert.ok(commits?.[2] && activity?.[2] && calendar?.[2] && stargazers?.[2]);
+  assert.equal(commits[2], activity[2]);
+  assert.equal(commits[4], activity[4]);
+  assert.equal(Number(calendar[2]) > Number(stargazers[2]), true);
+  assert.equal(profile.split("made with Obelisk").length - 1, 1);
 });
 
 test("one-month sparkline draws a visible line", () => {
@@ -124,4 +200,5 @@ test("one-month sparkline draws a visible line", () => {
   );
   const points = /<polyline points="([^"]+)"/.exec(svg)?.[1] ?? "";
   assert.equal(points.trim().split(/\s+/).length >= 2, true);
+  assert.equal(svg.includes("linearGradient"), true);
 });

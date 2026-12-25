@@ -9,8 +9,8 @@ The plugin always renders. `include` / `exclude` choose rows and whether public 
 | Id | Meaning |
 | --- | --- |
 | `owned_public` | Owned public repositories remaining after `exclude_repos` |
-| `stars` | Star total across remaining repositories |
-| `forks` | Fork total across remaining repositories |
+| `stars` | Star total across owned remaining repositories. Owned forks are omitted when `exclude_forks` is `true` |
+| `forks` | Fork total across owned remaining repositories. Owned forks are omitted when `exclude_forks` is `true` |
 | `cards` | Public repository cards |
 
 Canonical order is `owned_public`, `stars`, `forks`, `cards`.
@@ -27,13 +27,13 @@ Optional `exclude_repos` is unioned with the global list for this plugin only.
 
 ## Cards
 
-Cards list owned public remaining repositories only. Private repositories never get cards. `exclude_repos` removes public cards and reduces star and fork totals.
+Cards list owned public remaining repositories only. Private repositories never get cards. `exclude_repos` removes public cards and reduces star and fork totals. Contributed repositories never add stars or forks.
 
 Card layout uses a name, description, primary language, star count, and fork count. The repository-card styling idea is attributed to Metrics. The implementation is original Obelisk code. The star icon path is the Primer Octicons star, used under MIT.
 
 ## Data source
 
-Owned and contributed repository records after `exclude_repos` and redaction.
+Owned repository records after `exclude_repos` and redaction. Contributed repositories stay in the dataset for activity cards and do not affect star or fork totals.
 
 ## Privacy
 

@@ -11,7 +11,7 @@ import type { RenderTheme } from "./theme.js";
 export { CARD_WIDTH, profileWidth } from "./layout.js";
 export { FOOTER_TEXT } from "./footer.js";
 export { renderSnippet, SNIPPET_END, SNIPPET_START } from "./snippet.js";
-export { renderProfileCard, renderPluginCard } from "./cards/profile.js";
+export { renderProfileCard, renderPluginCard, PROFILE_PLUGIN_ORDER } from "./cards/profile.js";
 export type { RenderTheme } from "./theme.js";
 
 export interface RenderedOutputs {

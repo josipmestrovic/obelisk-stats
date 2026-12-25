@@ -39,7 +39,7 @@ A missing token fails the run with `Missing GitHub token`.
 
 The report lists:
 
-- `as_of`, `timezone`, and `include_private`
+- `as_of`, `timezone`, `include_private`, and `exclude_forks`
 - public excluded repository names
 - `matched_private` and `unmatched` counts
 - shown and hidden plugin item ids

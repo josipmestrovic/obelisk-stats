@@ -3,6 +3,7 @@ timezone: Europe/Zagreb
 include_private: false
 theme: both
 columns: 2
+exclude_forks: true
 exclude_repos:
   - josipmestrovic/josipmestrovic
   - josipmestrovic/obelisk-stats

@@ -3,6 +3,7 @@ import { assertLanguageGroupsAgainstData } from "./config/normalize.js";
 import type { NormalizedConfig, PluginId, Theme } from "./config/types.js";
 import { PLUGIN_IDS } from "./config/types.js";
 import { buildPluginAggregates } from "./github/aggregates.js";
+import { repositoryCountsTowardStars } from "./github/star-scope.js";
 import {
   createGitHubClient,
   createHttpTransport,
@@ -140,9 +141,12 @@ export async function runPrivacyPipeline(
     ).filter(
       (repository) => config.includePrivate || repository.isPrivate === false,
     );
+    const starRepositories = remainingRepositories.filter((repository) =>
+      repositoryCountsTowardStars(repository, config.excludeForks),
+    );
     const starResult = await fetchStarEvents(
       client,
-      remainingRepositories,
+      starRepositories,
       asOf,
       starHistory,
     );
@@ -171,6 +175,7 @@ export async function runPrivacyPipeline(
       excluded.slices.global,
       config.includePrivate,
       config.timezone,
+      config.excludeForks,
     );
     const plugins = {} as Record<
       PluginId,
@@ -181,6 +186,7 @@ export async function runPrivacyPipeline(
         excluded.slices[pluginId],
         config.includePrivate,
         config.timezone,
+        config.excludeForks,
       );
     }
 

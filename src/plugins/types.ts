@@ -73,6 +73,11 @@ export interface StreaksItem {
 export interface StreaksCardModel extends CardBase {
   plugin: "streaks";
   items: StreaksItem[];
+  currentStreak: number;
+  longestStreak: number;
+  activeDays: number;
+  weekly: number[];
+  weekTotal: number;
 }
 
 export interface AchievementBadge {

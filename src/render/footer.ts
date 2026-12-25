@@ -10,10 +10,10 @@ export function renderFooter(
 ): string {
   return text({
     x: width / 2,
-    y: height - 10,
+    y: height - 8,
     value: FOOTER_TEXT,
     fill: theme.muted,
-    size: 11,
+    size: 10,
     anchor: "middle",
   });
 }

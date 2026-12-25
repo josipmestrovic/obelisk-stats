@@ -13,14 +13,14 @@ The plugin always renders. `include` / `exclude` choose labels after groups are 
 5. Sort by size descending, then label ascending for ties.
 6. Apply `top` (default `8`).
 7. If `show_percentages` is `true` (default), render percent numbers and bars from the sizes of the displayed set.
-8. If `show_percentages` is `false`, render a ranked list of labels only: no percentage numbers and no percentage bars.
+8. If `show_percentages` is `false`, render color dots, labels, and thin relative bars with no percentage numbers.
 
 ## Options
 
 | Field | Default | Notes |
 | --- | --- | --- |
 | `top` | `8` | Ranked list length, 1–20 |
-| `show_percentages` | `true` | `false` shows rank index and label only |
+| `show_percentages` | `true` | `false` hides percent numbers and keeps color dots and thin bars |
 | `groups` | omitted | Merge languages before sorting |
 | `include` / `exclude` | unset | Applied to post-group labels |
 | `exclude_repos` | `[]` | Unioned with the global list for this plugin |

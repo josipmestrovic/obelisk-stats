@@ -28,6 +28,7 @@ test("schema names the config fields", () => {
     "show_percentages",
     "groups",
     "exclude_repos",
+    "exclude_forks",
   ]) {
     assert.match(raw, new RegExp(`"${field}"`));
   }

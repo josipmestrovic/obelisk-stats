@@ -164,6 +164,7 @@ export function formatDryRunReport(input: DryRunInput): string {
     `as_of: ${dataset.asOf}`,
     `timezone: ${dataset.timezone}`,
     `include_private: ${dataset.includePrivate ? "true" : "false"}`,
+    `exclude_forks: ${config.excludeForks ? "true" : "false"}`,
     "",
     "exclude_repos:",
   ];

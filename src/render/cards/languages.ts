@@ -1,10 +1,15 @@
 import type { LanguagesCardModel } from "../../plugins/types.js";
-import { CARD_PADDING, CARD_WIDTH, cardHeight } from "../layout.js";
+import {
+  CARD_PADDING,
+  CARD_WIDTH,
+  CONTENT_TOP,
+  cardHeight,
+} from "../layout.js";
 import { formatPercent, rect, text } from "../svg.js";
 import { languageColor, paletteFor, type RenderTheme } from "../theme.js";
 import { emptyBody, renderCardFrame } from "./chrome.js";
 
-const ROW = 28;
+const ROW = 24;
 const LABEL_CHAR_WIDTH = 7;
 
 function truncate(value: string, max: number): string {
@@ -18,6 +23,7 @@ export function renderLanguagesCard(
   model: LanguagesCardModel,
   themeName: RenderTheme,
   width = CARD_WIDTH,
+  minHeight = 0,
 ): string {
   const theme = paletteFor(themeName);
   if (model.empty) {
@@ -26,59 +32,70 @@ export function renderLanguagesCard(
       height: cardHeight(28),
       title: model.title,
       theme,
+      icon: "code",
+      minHeight,
       body: emptyBody(model.emptyMessage ?? "No language items selected", theme),
     });
   }
 
   const height = cardHeight(model.items.length * ROW + 8);
-  const percentGutter = model.showPercentages ? 56 : 0;
-  const barStart = CARD_PADDING + 140;
-  const barWidth = width - CARD_PADDING * 2 - 150 - percentGutter;
-  const labelBudget = model.showPercentages
-    ? Math.max(8, Math.floor((barStart - CARD_PADDING - 8) / LABEL_CHAR_WIDTH))
-    : Math.max(8, Math.floor((width - CARD_PADDING * 2) / LABEL_CHAR_WIDTH));
+  const percentGutter = model.showPercentages ? 52 : 0;
+  const barStart = CARD_PADDING + 132;
+  const barWidth = Math.max(
+    24,
+    width - CARD_PADDING - barStart - percentGutter,
+  );
+  const labelBudget = Math.max(
+    8,
+    Math.floor((barStart - CARD_PADDING - 18) / LABEL_CHAR_WIDTH),
+  );
+  const maxSize = Math.max(...model.items.map((item) => item.size), 1);
   const parts = model.items.map((item, index) => {
-    const y = 48 + index * ROW;
-    const rankLabel = truncate(`${item.rank}. ${item.label}`, labelBudget);
+    const y = CONTENT_TOP + index * ROW;
+    const fillWidth = Math.max(2, Math.round((item.size / maxSize) * barWidth));
     const lines = [
-      text({
+      rect({
         x: CARD_PADDING,
-        y: y + 12,
-        value: rankLabel,
+        y: y + 6,
+        width: 8,
+        height: 8,
+        fill: languageColor(item.label),
+        rx: 4,
+      }),
+      text({
+        x: CARD_PADDING + 14,
+        y: y + 14,
+        value: truncate(item.label, labelBudget),
         fill: theme.text,
+        size: 12,
+      }),
+      rect({
+        x: barStart,
+        y: y + 7,
+        width: barWidth,
+        height: 6,
+        fill: theme.barTrack,
+        rx: 3,
+        className: "share-track",
+      }),
+      rect({
+        x: barStart,
+        y: y + 7,
+        width: fillWidth,
+        height: 6,
+        fill: languageColor(item.label),
+        rx: 3,
+        className: "share-bar",
       }),
     ];
     if (model.showPercentages && item.percent !== undefined) {
-      const fillWidth = Math.max(2, Math.round((item.percent / 100) * barWidth));
-      lines.push(
-        rect({
-          x: CARD_PADDING + 140,
-          y: y + 4,
-          width: barWidth,
-          height: 10,
-          fill: theme.barTrack,
-          rx: 5,
-          className: "share-track",
-        }),
-      );
-      lines.push(
-        rect({
-          x: CARD_PADDING + 140,
-          y: y + 4,
-          width: fillWidth,
-          height: 10,
-          fill: languageColor(item.label),
-          rx: 5,
-          className: "share-bar",
-        }),
-      );
       lines.push(
         text({
           x: width - CARD_PADDING,
-          y: y + 12,
+          y: y + 14,
           value: formatPercent(item.percent),
           fill: theme.muted,
-          size: 12,
+          size: 11,
           anchor: "end",
         }),
       );
@@ -91,6 +108,8 @@ export function renderLanguagesCard(
     height,
     title: model.title,
     theme,
+    icon: "code",
+    minHeight,
     body: parts.join("\n"),
   });
 }

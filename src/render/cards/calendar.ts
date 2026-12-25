@@ -1,8 +1,10 @@
 import type { CalendarCardModel } from "../../plugins/types.js";
-import { CARD_PADDING, cardHeight } from "../layout.js";
-import { formatCoord, polygon, rect } from "../svg.js";
-import { paletteFor, type RenderTheme } from "../theme.js";
+import { CARD_PADDING, CONTENT_TOP, cardHeight } from "../layout.js";
+import { formatCoord, polygon, rect, text } from "../svg.js";
+import { paletteFor, shade, type RenderTheme } from "../theme.js";
 import { renderCardFrame } from "./chrome.js";
+
+const LEVEL_EXTRUSION = [3, 8, 14, 22, 32] as const;
 
 function flatCalendar(
   model: CalendarCardModel,
@@ -20,7 +22,7 @@ function flatCalendar(
   const parts: string[] = [];
   for (const item of model.cells) {
     const x = CARD_PADDING + item.weekIndex * (cell + gap);
-    const y = 48 + item.dayIndex * (cell + gap);
+    const y = CONTENT_TOP + item.dayIndex * (cell + gap);
     const fill = theme.calendar[item.level] ?? theme.calendar[0];
     parts.push(
       rect({
@@ -45,8 +47,8 @@ function isometricCalendar(
   themeName: RenderTheme,
 ): { body: string; contentHeight: number } {
   const theme = paletteFor(themeName);
-  const tileW = 10;
-  const tileH = 5;
+  const tileW = 11;
+  const tileH = 5.5;
   const projected = model.cells.map((item) => {
     const x = (item.weekIndex - item.dayIndex) * tileW;
     const y = (item.weekIndex + item.dayIndex) * tileH;
@@ -60,15 +62,27 @@ function isometricCalendar(
   const spanY = maxY - minY + tileH * 2;
   const inner = width - CARD_PADDING * 2;
   const scale = inner / spanX;
+  const maxDepth = (LEVEL_EXTRUSION[4] ?? 32) * scale;
   const originX = CARD_PADDING + (inner - spanX * scale) / 2 - minX * scale;
-  const originY = 52 - minY * scale;
-  const parts: string[] = [];
+  const originY = CONTENT_TOP + 8 - minY * scale + maxDepth;
+  const parts: string[] = [
+    text({
+      x: width - CARD_PADDING,
+      y: 25,
+      value: "last 12 months",
+      fill: theme.muted,
+      size: 11,
+      anchor: "end",
+    }),
+  ];
 
   const ordered = [...projected].sort((left, right) => {
-    if (left.y !== right.y) {
-      return left.y - right.y;
+    const leftDepth = left.item.weekIndex + left.item.dayIndex;
+    const rightDepth = right.item.weekIndex + right.item.dayIndex;
+    if (leftDepth !== rightDepth) {
+      return leftDepth - rightDepth;
     }
-    return left.x - right.x;
+    return left.item.weekIndex - right.item.weekIndex;
   });
 
   for (const entry of ordered) {
@@ -76,54 +90,43 @@ function isometricCalendar(
     const cy = originY + entry.y * scale;
     const hw = tileW * scale;
     const hh = tileH * scale;
-    const depth = (entry.item.level + 1) * 2 * scale;
+    const depth = (LEVEL_EXTRUSION[entry.item.level] ?? LEVEL_EXTRUSION[0]) * scale;
     const fill = theme.calendar[entry.item.level] ?? theme.calendar[0];
+    const topY = cy - depth;
     const top = [
-      `${formatCoord(cx)},${formatCoord(cy - hh)}`,
-      `${formatCoord(cx + hw)},${formatCoord(cy)}`,
-      `${formatCoord(cx)},${formatCoord(cy + hh)}`,
-      `${formatCoord(cx - hw)},${formatCoord(cy)}`,
+      `${formatCoord(cx)},${formatCoord(topY - hh)}`,
+      `${formatCoord(cx + hw)},${formatCoord(topY)}`,
+      `${formatCoord(cx)},${formatCoord(topY + hh)}`,
+      `${formatCoord(cx - hw)},${formatCoord(topY)}`,
     ].join(" ");
     const left = [
-      `${formatCoord(cx - hw)},${formatCoord(cy)}`,
+      `${formatCoord(cx - hw)},${formatCoord(topY)}`,
+      `${formatCoord(cx)},${formatCoord(topY + hh)}`,
       `${formatCoord(cx)},${formatCoord(cy + hh)}`,
-      `${formatCoord(cx)},${formatCoord(cy + hh + depth)}`,
-      `${formatCoord(cx - hw)},${formatCoord(cy + depth)}`,
+      `${formatCoord(cx - hw)},${formatCoord(cy)}`,
     ].join(" ");
     const right = [
-      `${formatCoord(cx + hw)},${formatCoord(cy)}`,
+      `${formatCoord(cx + hw)},${formatCoord(topY)}`,
+      `${formatCoord(cx)},${formatCoord(topY + hh)}`,
       `${formatCoord(cx)},${formatCoord(cy + hh)}`,
-      `${formatCoord(cx)},${formatCoord(cy + hh + depth)}`,
-      `${formatCoord(cx + hw)},${formatCoord(cy + depth)}`,
+      `${formatCoord(cx + hw)},${formatCoord(cy)}`,
     ].join(" ");
-    parts.push(polygon({ points: left, fill: shade(fill, 0.75) }));
-    parts.push(polygon({ points: right, fill: shade(fill, 0.6) }));
+    parts.push(polygon({ points: left, fill: shade(fill, 0.58) }));
+    parts.push(polygon({ points: right, fill: shade(fill, 0.78) }));
     parts.push(polygon({ points: top, fill }));
   }
 
   return {
     body: parts.join("\n"),
-    contentHeight: spanY * scale + 28,
+    contentHeight: spanY * scale + maxDepth + 20,
   };
-}
-
-function shade(hex: string, factor: number): string {
-  const value = hex.startsWith("#") ? hex.slice(1) : hex;
-  if (value.length !== 6) {
-    return hex;
-  }
-  const red = Math.round(Number.parseInt(value.slice(0, 2), 16) * factor);
-  const green = Math.round(Number.parseInt(value.slice(2, 4), 16) * factor);
-  const blue = Math.round(Number.parseInt(value.slice(4, 6), 16) * factor);
-  return `#${[red, green, blue]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`;
 }
 
 export function renderCalendarCard(
   model: CalendarCardModel,
   themeName: RenderTheme,
   width: number,
+  minHeight = 0,
 ): string {
   const theme = paletteFor(themeName);
   const drawn =
@@ -135,6 +138,8 @@ export function renderCalendarCard(
     height: cardHeight(drawn.contentHeight),
     title: model.title,
     theme,
+    icon: "calendar",
+    minHeight,
     body: drawn.body,
   });
 }

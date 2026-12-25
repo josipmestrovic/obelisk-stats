@@ -1,13 +1,26 @@
 import type { CommunityCardModel } from "../../plugins/types.js";
-import { CARD_PADDING, CARD_WIDTH, ROW_HEIGHT, cardHeight } from "../layout.js";
-import { formatInteger, text } from "../svg.js";
+import type { IconName } from "../icons.js";
+import {
+  CARD_WIDTH,
+  CONTENT_TOP,
+  ROW_HEIGHT,
+  cardHeight,
+} from "../layout.js";
 import { paletteFor, type RenderTheme } from "../theme.js";
 import { emptyBody, renderCardFrame } from "./chrome.js";
+import { formatRowInteger, renderMetricRow } from "./rows.js";
+
+const ROW_ICONS: Record<CommunityCardModel["items"][number]["id"], IconName> = {
+  followers: "people",
+  following: "person",
+  organizations: "organization",
+};
 
 export function renderCommunityCard(
   model: CommunityCardModel,
   themeName: RenderTheme,
   width = CARD_WIDTH,
+  minHeight = 0,
 ): string {
   const theme = paletteFor(themeName);
   if (model.empty) {
@@ -16,31 +29,27 @@ export function renderCommunityCard(
       height: cardHeight(28),
       title: model.title,
       theme,
-      body: emptyBody(model.emptyMessage ?? "No community items selected", theme),
+      icon: "people",
+      minHeight,
+      body: emptyBody(
+        model.emptyMessage ?? "No community items selected",
+        theme,
+      ),
     });
   }
 
   const height = cardHeight(model.items.length * ROW_HEIGHT + 8);
   const rows = model.items
-    .map((item, index) => {
-      const y = 52 + index * ROW_HEIGHT;
-      return [
-        text({
-          x: CARD_PADDING,
-          y,
-          value: item.label,
-          fill: theme.muted,
-        }),
-        text({
-          x: width - CARD_PADDING,
-          y,
-          value: formatInteger(item.value),
-          fill: theme.text,
-          weight: "600",
-          anchor: "end",
-        }),
-      ].join("\n");
-    })
+    .map((item, index) =>
+      renderMetricRow({
+        icon: ROW_ICONS[item.id],
+        label: item.label,
+        value: formatRowInteger(item.value),
+        y: CONTENT_TOP + 12 + index * ROW_HEIGHT,
+        width,
+        theme,
+      }),
+    )
     .join("\n");
 
   return renderCardFrame({
@@ -48,6 +57,8 @@ export function renderCommunityCard(
     height,
     title: model.title,
     theme,
+    icon: "people",
+    minHeight,
     body: rows,
   });
 }

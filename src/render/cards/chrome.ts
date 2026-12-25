@@ -1,7 +1,10 @@
-import { renderFooter } from "../footer.js";
+import { namedIcon, type IconName } from "../icons.js";
 import {
   CARD_PADDING,
+  CARD_RADIUS,
   HEADER_HEIGHT,
+  TITLE_ICON_SIZE,
+  stretchedHeight,
 } from "../layout.js";
 import { rect, svgDocument, text } from "../svg.js";
 import type { ThemePalette } from "../theme.js";
@@ -12,29 +15,38 @@ export function renderCardFrame(options: {
   title: string;
   theme: ThemePalette;
   body: string;
+  icon: IconName;
+  minHeight?: number;
 }): string {
+  const height = stretchedHeight(options.height, options.minHeight ?? 0);
   const frame = [
     rect({
       x: 0.5,
       y: 0.5,
       width: options.width - 1,
-      height: options.height - 1,
+      height: height - 1,
       fill: options.theme.background,
-      rx: 8,
+      rx: CARD_RADIUS,
       stroke: options.theme.border,
     }),
+    namedIcon(
+      options.icon,
+      CARD_PADDING,
+      12,
+      options.theme.muted,
+      TITLE_ICON_SIZE,
+    ),
     text({
-      x: CARD_PADDING,
-      y: 24,
+      x: CARD_PADDING + TITLE_ICON_SIZE + 8,
+      y: 25,
       value: options.title,
       fill: options.theme.title,
-      size: 16,
+      size: 14,
       weight: "600",
     }),
     options.body,
-    renderFooter(options.width, options.height, options.theme),
   ].join("\n");
-  return svgDocument(options.width, options.height, options.title, frame);
+  return svgDocument(options.width, height, options.title, frame);
 }
 
 export function emptyBody(
@@ -46,6 +58,6 @@ export function emptyBody(
     y: HEADER_HEIGHT + 18,
     value: message,
     fill: theme.muted,
-    size: 13,
+    size: 12,
   });
 }

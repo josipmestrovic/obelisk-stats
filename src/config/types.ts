@@ -70,6 +70,7 @@ export interface RawObeliskConfig {
   theme?: Theme;
   columns?: number;
   exclude_repos?: string[];
+  exclude_forks?: boolean;
   output?: OutputConfig;
   plugins?: {
     commits?: PluginFilterConfig;
@@ -112,6 +113,7 @@ export interface NormalizedConfig {
   theme: Theme;
   columns: number;
   excludeRepos: string[];
+  excludeForks: boolean;
   output: {
     branch: string;
     dir: string;

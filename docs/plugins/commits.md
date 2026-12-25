@@ -1,6 +1,6 @@
 # Commits
 
-The commits card shows rebuilt commit totals from remaining repositories after `exclude_repos` and privacy redaction.
+The commits card shows rebuilt commit totals from remaining repositories after `exclude_repos` and privacy redaction. Visible metrics render as a compact hero strip for one, two, or three items.
 
 The plugin always renders. `include` / `exclude` choose rows on the card.
 

@@ -1,5 +1,12 @@
 import type { PluginCardModel } from "../../plugins/types.js";
-import { CARD_GAP, CARD_WIDTH, profileWidth } from "../layout.js";
+import type { PluginId } from "../../config/types.js";
+import { renderFooter } from "../footer.js";
+import {
+  CARD_GAP,
+  CARD_WIDTH,
+  PROFILE_FOOTER_HEIGHT,
+  profileWidth,
+} from "../layout.js";
 import { svgDocument } from "../svg.js";
 import { paletteFor, type RenderTheme } from "../theme.js";
 import { renderActivityCard } from "./activity.js";
@@ -12,30 +19,43 @@ import { renderRepositoriesCard } from "./repositories.js";
 import { renderStargazersCard } from "./stargazers.js";
 import { renderStreaksCard } from "./streaks.js";
 
+export const PROFILE_PLUGIN_ORDER: readonly PluginId[] = [
+  "commits",
+  "activity",
+  "repositories",
+  "community",
+  "streaks",
+  "achievements",
+  "languages",
+  "stargazers",
+  "calendar",
+];
+
 export function renderPluginCard(
   model: PluginCardModel,
   theme: RenderTheme,
   width: number,
+  minHeight = 0,
 ): string {
   switch (model.plugin) {
     case "commits":
-      return renderCommitsCard(model, theme, width);
+      return renderCommitsCard(model, theme, width, minHeight);
     case "activity":
-      return renderActivityCard(model, theme, width);
+      return renderActivityCard(model, theme, width, minHeight);
     case "repositories":
-      return renderRepositoriesCard(model, theme, width);
+      return renderRepositoriesCard(model, theme, width, minHeight);
     case "community":
-      return renderCommunityCard(model, theme, width);
+      return renderCommunityCard(model, theme, width, minHeight);
     case "streaks":
-      return renderStreaksCard(model, theme, width);
+      return renderStreaksCard(model, theme, width, minHeight);
     case "achievements":
-      return renderAchievementsCard(model, theme, width);
+      return renderAchievementsCard(model, theme, width, minHeight);
     case "languages":
-      return renderLanguagesCard(model, theme, width);
+      return renderLanguagesCard(model, theme, width, minHeight);
     case "calendar":
-      return renderCalendarCard(model, theme, width);
+      return renderCalendarCard(model, theme, width, minHeight);
     case "stargazers":
-      return renderStargazersCard(model, theme, width);
+      return renderStargazersCard(model, theme, width, minHeight);
   }
 }
 
@@ -57,6 +77,20 @@ function embedSvg(svg: string, x: number, y: number): string {
     .replace(/\n$/, "");
 }
 
+function orderedModels(
+  models: readonly PluginCardModel[],
+): PluginCardModel[] {
+  const byPlugin = new Map(models.map((model) => [model.plugin, model]));
+  const ordered: PluginCardModel[] = [];
+  for (const plugin of PROFILE_PLUGIN_ORDER) {
+    const model = byPlugin.get(plugin);
+    if (model !== undefined) {
+      ordered.push(model);
+    }
+  }
+  return ordered;
+}
+
 export function renderProfileCard(
   models: readonly PluginCardModel[],
   theme: RenderTheme,
@@ -65,42 +99,70 @@ export function renderProfileCard(
   const width = profileWidth(columns);
   const palette = paletteFor(theme);
   const placed: string[] = [];
-  let cursorX = 0;
   let cursorY = 0;
-  let rowHeight = 0;
-  let column = 0;
+  const sequence = orderedModels(models);
 
-  for (const model of models) {
-    const fullWidth = model.plugin === "calendar" || columns <= 1;
-    const cardWidth = fullWidth ? width : CARD_WIDTH;
-    if (fullWidth && column !== 0) {
-      cursorY += rowHeight + CARD_GAP;
-      cursorX = 0;
-      column = 0;
-      rowHeight = 0;
+  const flushPair = (
+    left: PluginCardModel,
+    right: PluginCardModel | undefined,
+  ): void => {
+    if (right === undefined || columns <= 1) {
+      const svg = renderPluginCard(left, theme, columns <= 1 ? width : CARD_WIDTH);
+      const size = readSvgSize(svg);
+      placed.push(embedSvg(svg, 0, cursorY));
+      cursorY += size.height + CARD_GAP;
+      return;
     }
-    const svg = renderPluginCard(model, theme, cardWidth);
-    const size = readSvgSize(svg);
-    placed.push(embedSvg(svg, cursorX, cursorY));
-    rowHeight = Math.max(rowHeight, size.height);
-    if (fullWidth || column === columns - 1) {
-      cursorY += rowHeight + CARD_GAP;
-      cursorX = 0;
-      column = 0;
-      rowHeight = 0;
-    } else {
-      cursorX += CARD_WIDTH + CARD_GAP;
-      column += 1;
-    }
-  }
-
-  if (column !== 0) {
+    const leftNatural = renderPluginCard(left, theme, CARD_WIDTH);
+    const rightNatural = renderPluginCard(right, theme, CARD_WIDTH);
+    const rowHeight = Math.max(
+      readSvgSize(leftNatural).height,
+      readSvgSize(rightNatural).height,
+    );
+    placed.push(
+      embedSvg(renderPluginCard(left, theme, CARD_WIDTH, rowHeight), 0, cursorY),
+    );
+    placed.push(
+      embedSvg(
+        renderPluginCard(right, theme, CARD_WIDTH, rowHeight),
+        CARD_WIDTH + CARD_GAP,
+        cursorY,
+      ),
+    );
     cursorY += rowHeight + CARD_GAP;
+  };
+
+  for (let index = 0; index < sequence.length; index += 1) {
+    const model = sequence[index];
+    if (model === undefined) {
+      continue;
+    }
+    if (model.plugin === "calendar") {
+      const svg = renderPluginCard(model, theme, width);
+      const size = readSvgSize(svg);
+      placed.push(embedSvg(svg, 0, cursorY));
+      cursorY += size.height + CARD_GAP;
+      continue;
+    }
+    if (columns <= 1) {
+      flushPair(model, undefined);
+      continue;
+    }
+    const next = sequence[index + 1];
+    if (next !== undefined && next.plugin !== "calendar") {
+      flushPair(model, next);
+      index += 1;
+    } else {
+      flushPair(model, undefined);
+    }
   }
-  const height = Math.max(cursorY - CARD_GAP, 0);
+
+  const contentHeight = Math.max(cursorY - CARD_GAP, 0);
+  const height = contentHeight + PROFILE_FOOTER_HEIGHT;
   const body = [
     `<rect x="0" y="0" width="${width}" height="${height}" fill="${palette.background}"/>`,
     ...placed,
+    renderFooter(width, height, palette),
   ].join("\n");
   return svgDocument(width, height, "Obelisk profile", body);
 }

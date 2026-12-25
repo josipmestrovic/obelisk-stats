@@ -1,6 +1,6 @@
 # Data fetched
 
-Obelisk requests only the GraphQL fields listed below. Every operation is a static string in `src/github/queries.ts`. Variables are sent separately. Config values are never interpolated into query text.
+Obelisk requests only the GraphQL fields listed below. Every operation is a static string in `src/github/queries.ts`. Variables are sent separately. Config values are never interpolated into query text. `exclude_forks` is applied after fetch and does not add GraphQL fields. `isFork` was already requested.
 
 Repository-specific follow-up queries use node ids collected from earlier queries.
 

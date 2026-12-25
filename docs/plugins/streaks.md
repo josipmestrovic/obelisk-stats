@@ -1,6 +1,6 @@
 # Streaks
 
-The streaks card is computed from the rebuilt contribution calendar.
+The streaks card is computed from the rebuilt contribution calendar. It shows hero day counts for the selected streak metrics and a 12-week `contributions / week` area sparkline.
 
 The plugin always renders. `include` / `exclude` choose rows on the card.
 

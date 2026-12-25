@@ -62,10 +62,12 @@ test("global exclude_repos removes a public scratch repo from aggregates", async
     afterAgg.calendar.some((day) => day.date === "2026-06-04"),
     false,
   );
-  assert.equal(beforeAgg.starEvents.length, 5);
-  assert.equal(afterAgg.starEvents.length, 4);
-  assert.equal(beforeAgg.ownedRemaining, 2);
-  assert.equal(afterAgg.ownedRemaining, 1);
+  assert.equal(beforeAgg.starEvents.length, 4);
+  assert.equal(afterAgg.starEvents.length, 3);
+  assert.equal(beforeAgg.stars, 4);
+  assert.equal(afterAgg.stars, 3);
+  assert.equal(beforeAgg.ownedRemaining, 3);
+  assert.equal(afterAgg.ownedRemaining, 2);
   assert.equal(after.global.matchedPublic.includes("fixture-user/scratch-notes"), true);
 });
 

@@ -1,5 +1,6 @@
 import { compareText } from "../compare.js";
 import { zonedDay } from "../time/clock.js";
+import { repositoryCountsTowardStars } from "./star-scope.js";
 import type {
   AggregatedRepository,
   CalendarDay,
@@ -75,6 +76,7 @@ export function buildPluginAggregates(
   slice: PluginRawSlice,
   includePrivate: boolean,
   timezone: string,
+  excludeForks = true,
 ): PluginAggregates {
   const repositories = visibleRepositories(slice.repositories, includePrivate);
   const visibleIds = new Set(repositories.map((repository) => repository.id));
@@ -155,12 +157,22 @@ export function buildPluginAggregates(
         ownedPublic += 1;
       }
     }
-    stars += repository.stargazerCount;
-    forks += repository.forkCount;
+    if (repositoryCountsTowardStars(repository, excludeForks)) {
+      stars += repository.stargazerCount;
+      forks += repository.forkCount;
+    }
   }
 
+  const starRepositoryIds = new Set(
+    aggregated
+      .filter((repository) =>
+        repositoryCountsTowardStars(repository, excludeForks),
+      )
+      .map((repository) => repository.id),
+  );
+
   const starEvents = slice.stars
-    .filter((event) => visibleIds.has(event.repositoryId))
+    .filter((event) => starRepositoryIds.has(event.repositoryId))
     .map((event) => ({
       starredAt: event.starredAt,
       repositoryId: event.repositoryId,
