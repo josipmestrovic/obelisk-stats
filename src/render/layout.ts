@@ -17,5 +17,5 @@ export function cardInnerWidth(width: number): number {
 }
 
 export function cardHeight(contentHeight: number): number {
-  return HEADER_HEIGHT + contentHeight + FOOTER_HEIGHT + CARD_PADDING;
+  return Math.ceil(HEADER_HEIGHT + contentHeight + FOOTER_HEIGHT + CARD_PADDING);
 }

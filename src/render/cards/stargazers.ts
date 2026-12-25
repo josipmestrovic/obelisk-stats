@@ -57,11 +57,13 @@ export function renderStargazersCard(
     const chartHeight = 44;
     const values = model.sparkline.length > 0 ? model.sparkline : [0];
     const max = Math.max(...values, 1);
-    const step =
-      values.length === 1 ? 0 : chartWidth / Math.max(values.length - 1, 1);
-    const points = values
+    const plotted =
+      values.length === 1 ? [values[0] ?? 0, values[0] ?? 0] : values;
+    const plottedStep =
+      plotted.length === 1 ? 0 : chartWidth / Math.max(plotted.length - 1, 1);
+    const points = plotted
       .map((value, index) => {
-        const x = CARD_PADDING + index * step;
+        const x = CARD_PADDING + index * plottedStep;
         const y = top + chartHeight - (value / max) * chartHeight;
         return `${formatCoord(x)},${formatCoord(y)}`;
       })

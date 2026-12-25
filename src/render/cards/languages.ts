@@ -5,6 +5,14 @@ import { languageColor, paletteFor, type RenderTheme } from "../theme.js";
 import { emptyBody, renderCardFrame } from "./chrome.js";
 
 const ROW = 28;
+const LABEL_CHAR_WIDTH = 7;
+
+function truncate(value: string, max: number): string {
+  if (value.length <= max) {
+    return value;
+  }
+  return `${value.slice(0, Math.max(1, max - 1))}…`;
+}
 
 export function renderLanguagesCard(
   model: LanguagesCardModel,
@@ -24,10 +32,14 @@ export function renderLanguagesCard(
 
   const height = cardHeight(model.items.length * ROW + 8);
   const percentGutter = model.showPercentages ? 56 : 0;
+  const barStart = CARD_PADDING + 140;
   const barWidth = width - CARD_PADDING * 2 - 150 - percentGutter;
+  const labelBudget = model.showPercentages
+    ? Math.max(8, Math.floor((barStart - CARD_PADDING - 8) / LABEL_CHAR_WIDTH))
+    : Math.max(8, Math.floor((width - CARD_PADDING * 2) / LABEL_CHAR_WIDTH));
   const parts = model.items.map((item, index) => {
     const y = 48 + index * ROW;
-    const rankLabel = `${item.rank}. ${item.label}`;
+    const rankLabel = truncate(`${item.rank}. ${item.label}`, labelBudget);
     const lines = [
       text({
         x: CARD_PADDING,

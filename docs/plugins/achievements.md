@@ -46,3 +46,5 @@ Achievements plugin aggregates after `exclude_repos` and redaction. Language cou
 ## Privacy
 
 Badges show public labels and numbers only. Private repositories may change the underlying counts when `include_private` is `true`.
+
+If every selected badge is below rank C and `show_locked` is `false`, the card shows `No ranked achievements`.

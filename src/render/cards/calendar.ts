@@ -10,12 +10,13 @@ function flatCalendar(
   themeName: RenderTheme,
 ): { body: string; contentHeight: number } {
   const theme = paletteFor(themeName);
-  const gap = 3;
   const inner = width - CARD_PADDING * 2;
-  const cell = Math.max(
-    6,
-    Math.floor((inner - gap * (model.weeks - 1)) / model.weeks),
-  );
+  let gap = 3;
+  let cell = Math.floor((inner - gap * (model.weeks - 1)) / model.weeks);
+  if (cell < 1) {
+    gap = 1;
+    cell = Math.max(1, Math.floor((inner - gap * (model.weeks - 1)) / model.weeks));
+  }
   const parts: string[] = [];
   for (const item of model.cells) {
     const x = CARD_PADDING + item.weekIndex * (cell + gap);
