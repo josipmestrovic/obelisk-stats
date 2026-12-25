@@ -1,0 +1,9 @@
+{
+  "node": {
+    "id": "R_scratch",
+    "stargazers": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "edges": [{ "starredAt": "2026-04-01T00:00:00Z" }]
+    }
+  }
+}

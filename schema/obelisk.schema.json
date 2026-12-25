@@ -1,53 +1,257 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/josipmestrovic/obelisk-stats/schema/obelisk.schema.json",
-  "title": "Obelisk configuration stub",
-  "description": "Phase 1 stub. Later phases tighten validation. Fields are optional so the stub can name include, exclude, show_percentages, groups, and exclude_repos before the loader exists.",
+  "title": "Obelisk configuration",
+  "description": "Configuration for Obelisk profile statistics cards.",
   "type": "object",
-  "additionalProperties": true,
+  "additionalProperties": false,
+  "required": ["user"],
   "properties": {
-    "user": { "type": "string" },
-    "timezone": { "type": "string" },
-    "include_private": { "type": "boolean" },
-    "theme": { "type": "string" },
-    "columns": { "type": "integer" },
+    "user": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "include_private": {
+      "type": "boolean",
+      "default": false
+    },
+    "theme": {
+      "type": "string",
+      "enum": ["light", "dark", "both"],
+      "default": "both"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "default": 2
+    },
     "exclude_repos": {
       "type": "array",
-      "items": { "type": "string" }
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/repoRef" },
+      "default": []
+    },
+    "output": { "$ref": "#/$defs/output" },
+    "plugins": { "$ref": "#/$defs/plugins" }
+  },
+  "$defs": {
+    "repoRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?$"
     },
     "output": {
       "type": "object",
-      "additionalProperties": true
+      "additionalProperties": false,
+      "properties": {
+        "branch": { "type": "string", "minLength": 1, "default": "metrics" },
+        "dir": { "type": "string", "minLength": 1, "default": "." },
+        "commit_message": {
+          "type": "string",
+          "minLength": 1,
+          "default": "Update Obelisk stats"
+        }
+      }
+    },
+    "repoRefList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/repoRef" }
     },
     "plugins": {
       "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "include": {
+      "additionalProperties": false,
+      "properties": {
+        "commits": { "$ref": "#/$defs/commitsPlugin" },
+        "activity": { "$ref": "#/$defs/activityPlugin" },
+        "repositories": { "$ref": "#/$defs/repositoriesPlugin" },
+        "community": { "$ref": "#/$defs/communityPlugin" },
+        "streaks": { "$ref": "#/$defs/streaksPlugin" },
+        "achievements": { "$ref": "#/$defs/achievementsPlugin" },
+        "languages": { "$ref": "#/$defs/languagesPlugin" },
+        "calendar": { "$ref": "#/$defs/calendarPlugin" },
+        "stargazers": { "$ref": "#/$defs/stargazersPlugin" }
+      }
+    },
+    "commitsPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/commitsItems" },
+        "exclude": { "$ref": "#/$defs/commitsItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "commitsItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["total_commits", "avg_per_day", "highest_day"]
+      }
+    },
+    "activityPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/activityItems" },
+        "exclude": { "$ref": "#/$defs/activityItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "activityItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["commits", "prs_opened", "issues_opened", "contributed_to"]
+      }
+    },
+    "repositoriesPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/repositoriesItems" },
+        "exclude": { "$ref": "#/$defs/repositoriesItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "repositoriesItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["owned_public", "stars", "forks", "cards"]
+      }
+    },
+    "communityPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/communityItems" },
+        "exclude": { "$ref": "#/$defs/communityItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "communityItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["followers", "following", "organizations"]
+      }
+    },
+    "streaksPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/streaksItems" },
+        "exclude": { "$ref": "#/$defs/streaksItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "streaksItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["current_streak", "longest_streak", "active_days"]
+      }
+    },
+    "achievementsPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/achievementsItems" },
+        "exclude": { "$ref": "#/$defs/achievementsItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" },
+        "show_locked": { "type": "boolean", "default": false }
+      }
+    },
+    "achievementsItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "commits",
+          "stars",
+          "pull_requests",
+          "issues",
+          "followers",
+          "streak",
+          "repositories",
+          "languages"
+        ]
+      }
+    },
+    "languagesPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/languageLabels" },
+        "exclude": { "$ref": "#/$defs/languageLabels" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" },
+        "top": { "type": "integer", "minimum": 1, "maximum": 20, "default": 8 },
+        "show_percentages": { "type": "boolean", "default": true },
+        "groups": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "minLength": 1, "maxLength": 40 },
+          "additionalProperties": {
             "type": "array",
-            "items": { "type": "string" }
-          },
-          "exclude": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "exclude_repos": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "show_percentages": { "type": "boolean" },
-          "groups": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": { "type": "string" }
-            }
-          },
-          "top": { "type": "integer" },
-          "style": { "type": "string" }
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
         }
+      }
+    },
+    "languageLabels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "calendarPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": ["isometric", "flat"],
+          "default": "isometric"
+        },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "stargazersPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": { "$ref": "#/$defs/stargazersItems" },
+        "exclude": { "$ref": "#/$defs/stargazersItems" },
+        "exclude_repos": { "$ref": "#/$defs/repoRefList" }
+      }
+    },
+    "stargazersItems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["total", "sparkline"]
       }
     }
   }

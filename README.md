@@ -2,7 +2,7 @@
 
 Static SVG statistics cards for GitHub profile READMEs.
 
-Obelisk reads `.github/obelisk.yml`, and in later phases will fetch GitHub data, redact private identifiers, and write deterministic SVG cards plus a README snippet.
+Obelisk reads `.github/obelisk.yml`, fetches GitHub data, redacts private identifiers, and in later phases will write deterministic SVG cards plus a README snippet.
 
 ## Privacy
 
@@ -25,5 +25,9 @@ npm run build
 ```
 
 Configuration reference: [`docs/configuration.md`](docs/configuration.md).
+
+Privacy model: [`docs/privacy.md`](docs/privacy.md).
+
+GraphQL fields fetched: [`docs/data-fetched.md`](docs/data-fetched.md).
 
 Example config: [`examples/obelisk.yml`](examples/obelisk.yml).

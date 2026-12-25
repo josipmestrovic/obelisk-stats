@@ -1,0 +1,84 @@
+{
+  "user": {
+    "repositoriesContributedTo": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "nodes": [
+        {
+          "id": "R_public_hello",
+          "name": "public-hello",
+          "nameWithOwner": "fixture-user/public-hello",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "Public fixture repository",
+          "url": "https://github.com/fixture-user/public-hello",
+          "stargazerCount": 3,
+          "forkCount": 1,
+          "owner": { "login": "fixture-user" },
+          "repositoryTopics": {
+            "nodes": [{ "topic": { "name": "demo" } }]
+          },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [
+              { "size": 1200, "node": { "name": "TypeScript" } },
+              { "size": 400, "node": { "name": "JavaScript" } }
+            ]
+          }
+        },
+        {
+          "id": "R_scratch",
+          "name": "scratch-notes",
+          "nameWithOwner": "fixture-user/scratch-notes",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "Scratch fixture repository",
+          "url": "https://github.com/fixture-user/scratch-notes",
+          "stargazerCount": 1,
+          "forkCount": 0,
+          "owner": { "login": "fixture-user" },
+          "repositoryTopics": { "nodes": [] },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 250, "node": { "name": "Shell" } }]
+          }
+        },
+        {
+          "id": "R_private_sentinel",
+          "name": "PRIV_SENTINEL_REPO_9f3a",
+          "nameWithOwner": "PRIV_SENTINEL_OWNER_9f3a/PRIV_SENTINEL_REPO_9f3a",
+          "isPrivate": true,
+          "isFork": false,
+          "description": "PRIV_SENTINEL_DESC_9f3a",
+          "url": "https://github.com/PRIV_SENTINEL_OWNER_9f3a/PRIV_SENTINEL_REPO_9f3a",
+          "stargazerCount": 2,
+          "forkCount": 0,
+          "owner": { "login": "PRIV_SENTINEL_OWNER_9f3a" },
+          "repositoryTopics": {
+            "nodes": [{ "topic": { "name": "PRIV_SENTINEL_TOPIC_9f3a" } }]
+          },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 800, "node": { "name": "Python" } }]
+          }
+        },
+        {
+          "id": "R_public_lib",
+          "name": "public-lib",
+          "nameWithOwner": "other-org/public-lib",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "Public contributed library",
+          "url": "https://github.com/other-org/public-lib",
+          "stargazerCount": 1,
+          "forkCount": 2,
+          "owner": { "login": "other-org" },
+          "repositoryTopics": { "nodes": [] },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 100, "node": { "name": "Go" } }]
+          }
+        }
+      ]
+    }
+  }
+}

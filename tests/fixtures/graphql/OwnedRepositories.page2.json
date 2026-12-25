@@ -1,0 +1,26 @@
+{
+  "user": {
+    "repositories": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "nodes": [
+        {
+          "id": "R_scratch",
+          "name": "scratch-notes",
+          "nameWithOwner": "fixture-user/scratch-notes",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "Scratch fixture repository",
+          "url": "https://github.com/fixture-user/scratch-notes",
+          "stargazerCount": 1,
+          "forkCount": 0,
+          "owner": { "login": "fixture-user" },
+          "repositoryTopics": { "nodes": [] },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 250, "node": { "name": "Shell" } }]
+          }
+        }
+      ]
+    }
+  }
+}

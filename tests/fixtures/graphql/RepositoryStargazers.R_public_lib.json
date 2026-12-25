@@ -1,0 +1,9 @@
+{
+  "node": {
+    "id": "R_public_lib",
+    "stargazers": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "edges": [{ "starredAt": "2026-05-20T00:00:00Z" }]
+    }
+  }
+}

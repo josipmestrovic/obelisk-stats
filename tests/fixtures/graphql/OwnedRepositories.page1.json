@@ -1,0 +1,31 @@
+{
+  "user": {
+    "repositories": {
+      "pageInfo": { "hasNextPage": true, "endCursor": "owned-cursor-1" },
+      "nodes": [
+        {
+          "id": "R_public_hello",
+          "name": "public-hello",
+          "nameWithOwner": "fixture-user/public-hello",
+          "isPrivate": false,
+          "isFork": false,
+          "description": "Public fixture repository",
+          "url": "https://github.com/fixture-user/public-hello",
+          "stargazerCount": 3,
+          "forkCount": 1,
+          "owner": { "login": "fixture-user" },
+          "repositoryTopics": {
+            "nodes": [{ "topic": { "name": "demo" } }]
+          },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [
+              { "size": 1200, "node": { "name": "TypeScript" } },
+              { "size": 400, "node": { "name": "JavaScript" } }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

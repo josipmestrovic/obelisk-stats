@@ -1,0 +1,132 @@
+{
+  "user": {
+    "contributionsCollection": {
+      "startedAt": "2026-01-01T00:00:00.000Z",
+      "endedAt": "2026-06-15T12:00:00.000Z",
+      "totalRepositoriesWithContributedCommits": 4,
+      "totalRepositoriesWithContributedIssues": 1,
+      "totalRepositoriesWithContributedPullRequests": 1,
+      "totalRepositoriesWithContributedPullRequestReviews": 1,
+      "commitContributionsByRepository": [
+        {
+          "repository": {
+            "id": "R_public_hello",
+            "nameWithOwner": "fixture-user/public-hello",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              {
+                "occurredAt": "2026-06-01T00:00:00Z",
+                "commitCount": 2,
+                "isRestricted": false
+              },
+              {
+                "occurredAt": "2026-06-02T00:00:00Z",
+                "commitCount": 1,
+                "isRestricted": false
+              }
+            ]
+          }
+        },
+        {
+          "repository": {
+            "id": "R_scratch",
+            "nameWithOwner": "fixture-user/scratch-notes",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              {
+                "occurredAt": "2026-06-04T00:00:00Z",
+                "commitCount": 7,
+                "isRestricted": false
+              }
+            ]
+          }
+        },
+        {
+          "repository": {
+            "id": "R_private_sentinel",
+            "nameWithOwner": "PRIV_SENTINEL_OWNER_9f3a/PRIV_SENTINEL_REPO_9f3a",
+            "isPrivate": true
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              {
+                "occurredAt": "2026-06-03T00:00:00Z",
+                "commitCount": 4,
+                "isRestricted": false
+              }
+            ]
+          }
+        },
+        {
+          "repository": {
+            "id": "R_public_lib",
+            "nameWithOwner": "other-org/public-lib",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              {
+                "occurredAt": "2026-06-05T00:00:00Z",
+                "commitCount": 1,
+                "isRestricted": false
+              }
+            ]
+          }
+        }
+      ],
+      "issueContributionsByRepository": [
+        {
+          "repository": {
+            "id": "R_public_hello",
+            "nameWithOwner": "fixture-user/public-hello",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              { "occurredAt": "2026-06-02T00:00:00Z", "isRestricted": false }
+            ]
+          }
+        }
+      ],
+      "pullRequestContributionsByRepository": [
+        {
+          "repository": {
+            "id": "R_public_hello",
+            "nameWithOwner": "fixture-user/public-hello",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              { "occurredAt": "2026-06-01T00:00:00Z", "isRestricted": false }
+            ]
+          }
+        }
+      ],
+      "pullRequestReviewContributionsByRepository": [
+        {
+          "repository": {
+            "id": "R_public_lib",
+            "nameWithOwner": "other-org/public-lib",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "nodes": [
+              { "occurredAt": "2026-06-05T00:00:00Z", "isRestricted": false }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
