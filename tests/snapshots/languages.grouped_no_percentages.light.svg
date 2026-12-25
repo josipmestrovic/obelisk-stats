@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="172" viewBox="0 0 495 172" role="img" aria-label="Languages">
+<rect x="0.5" y="0.5" width="494" height="171" fill="#ffffff" rx="8" stroke="#d0d7de"/>
+<text x="16" y="24" fill="#24292f" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Languages</text>
+<text x="16" y="60" fill="#24292f" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">1. JS / TS</text>
+<text x="16" y="88" fill="#24292f" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">2. Shell</text>
+<text x="16" y="116" fill="#24292f" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">3. Go</text>
+<text x="247.5" y="162" fill="#57606a" font-size="11" font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">made with Obelisk</text>
+</svg>

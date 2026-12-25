@@ -17,7 +17,7 @@ See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example.
 | `output.branch` | `metrics` | Output branch |
 | `output.dir` | `.` | Output directory |
 | `output.commit_message` | `Update Obelisk stats` | Commit message |
-| `plugins` | all enabled later | Plugin objects keyed by plugin id |
+| `plugins` | all enabled | Plugin objects keyed by plugin id |
 
 ## `exclude_repos`
 
@@ -62,7 +62,7 @@ Unknown plugin keys and unknown item ids fail schema validation.
 | Field | Default | Notes |
 | --- | --- | --- |
 | `top` | `8` | Ranked list length, 1–20 |
-| `show_percentages` | `true` | When `false`, later rendering shows labels only |
+| `show_percentages` | `true` | When `false`, the card shows rank index and labels only |
 | `groups` | `{}` | Merge languages before sorting |
 | `include` / `exclude` | unset | Applied to post-group labels |
 
