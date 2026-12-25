@@ -17,7 +17,7 @@ test("languages groups sum sizes and disappear as separate rows", async () => {
   assert.equal(labels.includes("JavaScript"), false);
   assert.equal(labels.includes("TypeScript"), false);
   const grouped = card.items.find((item) => item.label === "JS / TS");
-  assert.equal(grouped?.size, 1600);
+  assert.equal(grouped?.size, 1680);
 });
 
 test("languages show_percentages false model has labels and ranks and no percent field", async () => {

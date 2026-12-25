@@ -60,11 +60,39 @@ export function createFixtureTransport(
         operation === "OwnedRepositoriesPublic"
       ) {
         const after = asString(variables.after);
-        return readFixture(
+        const fixture = readFixture(
           after === "owned-cursor-1"
             ? "OwnedRepositories.page2.json"
             : "OwnedRepositories.page1.json",
-        ) as T;
+        ) as {
+          user: {
+            repositories: {
+              nodes: Array<Record<string, unknown> | null>;
+            };
+          };
+        };
+        if (operation === "OwnedRepositories" && after === "owned-cursor-1") {
+          fixture.user.repositories.nodes.push({
+            id: "R_private_owned",
+            name: "PRIV_SENTINEL_OWNED_9f3a",
+            nameWithOwner: "fixture-user/PRIV_SENTINEL_OWNED_9f3a",
+            isPrivate: true,
+            isFork: false,
+            description: "PRIV_SENTINEL_DESC_9f3a",
+            url: "https://github.com/fixture-user/PRIV_SENTINEL_OWNED_9f3a",
+            stargazerCount: 2,
+            forkCount: 1,
+            owner: { login: "fixture-user" },
+            repositoryTopics: {
+              nodes: [{ topic: { name: "PRIV_SENTINEL_TOPIC_9f3a" } }],
+            },
+            languages: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              edges: [{ size: 50, node: { name: "Rust" } }],
+            },
+          });
+        }
+        return fixture as T;
       }
       if (
         operation === "ContributedRepositories" ||
@@ -106,6 +134,15 @@ export function createFixtureTransport(
         }
         if (id === "R_public_lib") {
           return readFixture("RepositoryStargazers.R_public_lib.json") as T;
+        }
+        if (id === "R_owned_fork") {
+          return readFixture("RepositoryStargazers.R_owned_fork.json") as T;
+        }
+        if (id === "R_advisory_fixture") {
+          return readFixture("RepositoryStargazers.R_advisory_fixture.json") as T;
+        }
+        if (id === "R_private_owned") {
+          return readFixture("RepositoryStargazers.R_private_owned.json") as T;
         }
       }
       throw new GitHubClientError("GitHub GraphQL request failed");

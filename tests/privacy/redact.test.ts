@@ -54,7 +54,7 @@ test("include_private true keeps private numeric contribution and still drops id
   const privateRepos = dataset.global.repositories.filter(
     (repository) => repository.visibility === "private",
   );
-  assert.equal(privateRepos.length, 1);
+  assert.equal(privateRepos.length, 2);
   assert.equal(privateRepos[0]?.visibility, "private");
   assert.equal(
     "nameWithOwner" in (privateRepos[0] ?? {}),

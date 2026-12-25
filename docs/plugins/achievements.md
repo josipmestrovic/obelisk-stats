@@ -9,7 +9,7 @@ The plugin always renders. `include` / `exclude` choose badges on the card.
 | Id | Meaning |
 | --- | --- |
 | `commits` | Rebuilt commit total |
-| `stars` | Star total |
+| `stars` | Owned star total after `exclude_forks` |
 | `pull_requests` | Pull requests opened |
 | `issues` | Issues opened |
 | `followers` | Follower count |

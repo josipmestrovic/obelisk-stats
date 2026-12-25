@@ -17,9 +17,9 @@ export interface ThemePalette {
 export const LIGHT_THEME: ThemePalette = {
   background: "#ffffff",
   border: "#d0d7de",
-  title: "#24292f",
-  text: "#24292f",
-  muted: "#57606a",
+  title: "#1f2328",
+  text: "#1f2328",
+  muted: "#59636e",
   accent: "#0969da",
   barTrack: "#eaeef2",
   barFill: "#0969da",
@@ -29,7 +29,7 @@ export const LIGHT_THEME: ThemePalette = {
     S: "#9a6700",
     A: "#0969da",
     B: "#1a7f37",
-    C: "#57606a",
+    C: "#59636e",
     locked: "#8c959f",
   },
 };
@@ -58,6 +58,19 @@ export function paletteFor(theme: RenderTheme): ThemePalette {
   return theme === "dark" ? DARK_THEME : LIGHT_THEME;
 }
 
+export function shade(hex: string, factor: number): string {
+  const value = hex.startsWith("#") ? hex.slice(1) : hex;
+  if (value.length !== 6) {
+    return hex;
+  }
+  const red = Math.min(255, Math.round(Number.parseInt(value.slice(0, 2), 16) * factor));
+  const green = Math.min(255, Math.round(Number.parseInt(value.slice(2, 4), 16) * factor));
+  const blue = Math.min(255, Math.round(Number.parseInt(value.slice(4, 6), 16) * factor));
+  return `#${[red, green, blue]
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "#3178c6",
   JavaScript: "#f1e05a",
@@ -68,6 +81,9 @@ const LANGUAGE_COLORS: Record<string, string> = {
   CSS: "#563d7c",
   Rust: "#dea584",
   Java: "#b07219",
+  PHP: "#4F5D95",
+  Svelte: "#ff3e00",
+  SCSS: "#c6538c",
   "JS / TS": "#3178c6",
 };
 

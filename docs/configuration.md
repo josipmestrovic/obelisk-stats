@@ -14,6 +14,7 @@ See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example. Th
 | `theme` | `both` | `light`, `dark`, or `both` |
 | `columns` | `2` | Combined profile layout, `1` or `2` |
 | `exclude_repos` | `[]` | Global repository exclusions |
+| `exclude_forks` | `true` | When `true`, owned forks are omitted from star totals, fork totals, stargazer history, and achievement stars |
 | `output.branch` | `metrics` | Output branch used by the Action commit step and snippet URLs |
 | `output.dir` | `.` | Output directory on the output branch. The Action requires a relative path that stays inside the workspace. The commit step also requires a real directory with no symbolic-link components |
 | `output.commit_message` | `Update Obelisk stats` | Commit message. Must not contain repository names from the dataset |
@@ -34,8 +35,8 @@ Combined profile cards stack plugins in this fixed order:
 5. `streaks`
 6. `achievements`
 7. `languages`
-8. `calendar`
-9. `stargazers`
+8. `stargazers`
+9. `calendar`
 
 `include` / `exclude` hide rows or badges on a card. They do not remove the card.
 
@@ -52,6 +53,10 @@ Entries are `owner/name`, or a bare `name` that resolves to `user/name`. Matchin
 Community totals stay account-level and are not reduced by `exclude_repos`.
 
 `exclude_repos` removes matching repositories from rebuilt commit, activity, streak, calendar, language, star, and repository aggregates. Calendar still draws the full grid from the remaining repositories.
+
+## `exclude_forks`
+
+Default `true`. Stars and forks count only owned repositories. Contributed repositories never enter those totals. When `exclude_forks` is `true`, owned forks are also omitted from stars, forks, stargazer events, and achievement stars. `owned_public` still counts owned forks. Languages, calendar, commits, activity, and streaks still include contributed repositories.
 
 ## Plugin `include` / `exclude`
 
@@ -93,7 +98,7 @@ Languages reuse the same helper on post-group labels.
 
 A language may belong to at most one group. A group label must not collide with an ungrouped language name. After groups are applied, include/exclude labels must be a group label or a language that is not a group member.
 
-`show_percentages: false` hides percentage numbers and percentage bars. The ranked labels remain.
+`show_percentages: false` hides percentage numbers. Ranked labels still show a color dot and a thin relative bar.
 
 ## Calendar
 

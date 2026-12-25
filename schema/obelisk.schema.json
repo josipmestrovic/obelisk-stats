@@ -36,6 +36,10 @@
       "items": { "$ref": "#/$defs/repoRef" },
       "default": []
     },
+    "exclude_forks": {
+      "type": "boolean",
+      "default": true
+    },
     "output": { "$ref": "#/$defs/output" },
     "plugins": { "$ref": "#/$defs/plugins" }
   },

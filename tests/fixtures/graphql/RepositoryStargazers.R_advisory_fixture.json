@@ -1,0 +1,15 @@
+{
+  "node": {
+    "id": "R_advisory_fixture",
+    "stargazers": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "edges": [
+        { "starredAt": "2026-02-01T00:00:00Z" },
+        { "starredAt": "2026-02-02T00:00:00Z" },
+        { "starredAt": "2026-02-03T00:00:00Z" },
+        { "starredAt": "2026-02-04T00:00:00Z" },
+        { "starredAt": "2026-02-05T00:00:00Z" }
+      ]
+    }
+  }
+}

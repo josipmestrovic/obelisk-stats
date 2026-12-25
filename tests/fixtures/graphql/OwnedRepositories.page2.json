@@ -19,6 +19,23 @@
             "pageInfo": { "hasNextPage": false, "endCursor": null },
             "edges": [{ "size": 250, "node": { "name": "Shell" } }]
           }
+        },
+        {
+          "id": "R_owned_fork",
+          "name": "forked-hello",
+          "nameWithOwner": "fixture-user/forked-hello",
+          "isPrivate": false,
+          "isFork": true,
+          "description": "Owned fixture fork",
+          "url": "https://github.com/fixture-user/forked-hello",
+          "stargazerCount": 7,
+          "forkCount": 2,
+          "owner": { "login": "fixture-user" },
+          "repositoryTopics": { "nodes": [] },
+          "languages": {
+            "pageInfo": { "hasNextPage": false, "endCursor": null },
+            "edges": [{ "size": 80, "node": { "name": "TypeScript" } }]
+          }
         }
       ]
     }

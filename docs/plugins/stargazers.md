@@ -8,7 +8,7 @@ The plugin always renders. `include` / `exclude` choose whether the total, the s
 
 | Id | Meaning |
 | --- | --- |
-| `total` | Unlabeled star-event total across remaining repositories |
+| `total` | Unlabeled star-event total across owned remaining repositories. Owned forks are omitted when `exclude_forks` is `true` |
 | `sparkline` | Monthly buckets from the first remaining star through `as_of` |
 
 Canonical order is `total`, `sparkline`.
@@ -29,7 +29,7 @@ Buckets are monthly and timezone-aware. The series is unlabeled. There is no leg
 
 ## Data source
 
-`starredAt` events from remaining repositories, addressed by GraphQL node id after the exclude step. Events after `as_of` are omitted. When GraphQL stargazer listing is forbidden for the current token, public daily star-history counts are used instead.
+`starredAt` events from owned remaining repositories that count toward stars, addressed by GraphQL node id after the exclude step. Contributed repositories and, when `exclude_forks` is `true`, owned forks are not queried. Events after `as_of` are omitted. When GraphQL stargazer listing is forbidden for the current token, public daily star-history counts are used instead.
 
 ## Privacy
 

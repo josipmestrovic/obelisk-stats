@@ -60,17 +60,17 @@ test("default full cards, light and dark", async () => {
       const svg = rendered.files[`${plugin}.${theme}.svg`];
       assert.ok(svg);
       assert.equal(svgWidth(svg), CARD_WIDTH);
-      assert.equal(svg.includes(FOOTER_TEXT), true);
+      assert.equal(svg.includes(FOOTER_TEXT), false);
       assertSnapshot(`${plugin}.${theme}.svg`, svg);
     }
     const calendar = rendered.files[`calendar.${theme}.svg`];
     assert.ok(calendar);
     assert.equal(svgWidth(calendar), profileWidth(2));
-    assert.equal(calendar.includes(FOOTER_TEXT), true);
+    assert.equal(calendar.includes(FOOTER_TEXT), false);
     assertSnapshot(`calendar.${theme}.svg`, calendar);
     const profile = rendered.files[`profile.${theme}.svg`];
     assert.ok(profile);
-    assert.equal(profile.includes(FOOTER_TEXT), true);
+    assert.equal(profile.split(FOOTER_TEXT).length - 1, 1);
     assertSnapshot(`profile.${theme}.svg`, profile);
   }
 });
@@ -108,7 +108,7 @@ test("languages with percentages and bars", async () => {
   assertSnapshot("languages.percentages.light.svg", svg);
 });
 
-test("languages with show_percentages false has no percent character and no share bars", async () => {
+test("languages with show_percentages false has no percent character and still draws color bars", async () => {
   const { dataset, config } = await loadFixtureDataset({
     theme: "light",
     plugins: { languages: { show_percentages: false } },
@@ -116,7 +116,8 @@ test("languages with show_percentages false has no percent character and no shar
   const svg = renderOutputs(dataset, config).files["languages.light.svg"];
   assert.ok(svg);
   assert.equal(svg.includes("%"), false);
-  assert.equal(svg.includes("share-bar"), false);
+  assert.equal(svg.includes("share-bar"), true);
+  assert.equal(svg.includes("1. "), false);
   assertSnapshot("languages.no_percentages.light.svg", svg);
 });
 
@@ -149,7 +150,7 @@ test("languages grouped and no percentages", async () => {
   assert.ok(svg);
   assert.equal(svg.includes("JS / TS"), true);
   assert.equal(svg.includes("%"), false);
-  assert.equal(svg.includes("share-bar"), false);
+  assert.equal(svg.includes("share-bar"), true);
   assertSnapshot("languages.grouped_no_percentages.light.svg", svg);
 });
 
@@ -161,6 +162,15 @@ test("calendar isometric", async () => {
   const svg = renderOutputs(dataset, config).files["calendar.light.svg"];
   assert.ok(svg);
   assert.equal(svg.includes("<polygon "), true);
+  const polygons = [...svg.matchAll(/<polygon /g)];
+  assert.equal(polygons.length, 53 * 7 * 3);
+  const sideSpans = [...svg.matchAll(/<polygon points="([^"]+)"/g)].map((match) => {
+    const ys = (match[1] ?? "")
+      .split(" ")
+      .map((pair) => Number(pair.split(",")[1]));
+    return Math.max(...ys) - Math.min(...ys);
+  });
+  assert.equal(Math.max(...sideSpans) > 16, true);
   assertSnapshot("calendar.isometric.light.svg", svg);
 });
 

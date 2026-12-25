@@ -12,6 +12,7 @@ export const DEFAULT_TIMEZONE = "UTC";
 export const DEFAULT_THEME: Theme = "both";
 export const DEFAULT_COLUMNS = 2;
 export const DEFAULT_EXCLUDE_REPOS: string[] = [];
+export const DEFAULT_EXCLUDE_FORKS = true;
 export const DEFAULT_LANGUAGE_TOP = 8;
 export const DEFAULT_SHOW_PERCENTAGES = true;
 export const DEFAULT_LANGUAGE_GROUPS: Record<string, string[]> = {};

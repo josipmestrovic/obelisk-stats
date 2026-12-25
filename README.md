@@ -71,6 +71,7 @@ timezone: Europe/Zagreb
 include_private: false
 theme: both
 columns: 2
+exclude_forks: true
 exclude_repos:
   - josipmestrovic/josipmestrovic
   - josipmestrovic/obelisk-stats
@@ -110,19 +111,19 @@ plugins:
   stargazers: {}
 ```
 
-Every plugin always renders. Omitting a plugin key keeps that plugin enabled with defaults. Combined `profile.light.svg` / `profile.dark.svg` stacks the cards in this order: `commits`, `activity`, `repositories`, `community`, `streaks`, `achievements`, `languages`, `calendar`, `stargazers`.
+Every plugin always renders. Omitting a plugin key keeps that plugin enabled with defaults. Combined `profile.light.svg` / `profile.dark.svg` stacks the cards in this order: `commits`, `activity`, `repositories`, `community`, `streaks`, `achievements`, `languages`, `stargazers`, `calendar`. Two-column rows stretch paired cards to the same height.
 
 Full config reference: [`docs/configuration.md`](docs/configuration.md).
 
 ## Plugin index
 
-Each plugin emits a light and/or dark SVG. Cards are 495 pixels wide. The calendar card is full width and defaults to isometric. Every card footer reads `made with Obelisk`.
+Each plugin emits a light and/or dark SVG. Cards are 495 pixels wide. The calendar card is full width and defaults to isometric. The composite profile image ends with one `made with Obelisk` footer. Per-plugin SVGs have no footer.
 
 | Plugin | Card | Docs |
 | --- | --- | --- |
 | `commits` | Total commits, average per day, highest day | [`docs/plugins/commits.md`](docs/plugins/commits.md) |
 | `activity` | Commits, pull requests opened, issues opened, contributed-to count | [`docs/plugins/activity.md`](docs/plugins/activity.md) |
-| `repositories` | Owned public count, stars, forks, public repository cards | [`docs/plugins/repositories.md`](docs/plugins/repositories.md) |
+| `repositories` | Owned public count, owned non-fork stars and forks, public repository cards | [`docs/plugins/repositories.md`](docs/plugins/repositories.md) |
 | `community` | Followers, following, organizations | [`docs/plugins/community.md`](docs/plugins/community.md) |
 | `streaks` | Current streak, longest streak, active days | [`docs/plugins/streaks.md`](docs/plugins/streaks.md) |
 | `achievements` | S/A/B/C badges from aggregate thresholds | [`docs/plugins/achievements.md`](docs/plugins/achievements.md) |

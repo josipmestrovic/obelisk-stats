@@ -2,7 +2,7 @@ import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type { PrivacySafeDataset } from "../privacy/redact.js";
 import { zonedDay } from "../time/clock.js";
-import { addDays } from "./dates.js";
+import { addDays, weekdaySunday0 } from "./dates.js";
 import { filterItems } from "./filter-items.js";
 import {
   EMPTY_MESSAGES,
@@ -15,6 +15,8 @@ export const STREAKS_ITEM_IDS = [
   "longest_streak",
   "active_days",
 ] as const;
+
+export const STREAK_SPARKLINE_WEEKS = 12;
 
 const LABELS: Record<(typeof STREAKS_ITEM_IDS)[number], string> = {
   current_streak: "Current streak",
@@ -80,6 +82,33 @@ export function currentStreakFromDays(
   return streak;
 }
 
+export function weeklyContributionCounts(
+  calendar: PrivacySafeDataset["plugins"]["streaks"]["calendar"],
+  asOfDay: string,
+  weeks = STREAK_SPARKLINE_WEEKS,
+): number[] {
+  const counts = new Map<string, number>();
+  for (const day of calendar) {
+    counts.set(day.date, day.count);
+  }
+  const thisSunday = addDays(asOfDay, -weekdaySunday0(asOfDay));
+  const startSunday = addDays(thisSunday, -7 * (weeks - 1));
+  const buckets: number[] = [];
+  for (let week = 0; week < weeks; week += 1) {
+    const weekStart = addDays(startSunday, week * 7);
+    let sum = 0;
+    for (let offset = 0; offset < 7; offset += 1) {
+      const day = addDays(weekStart, offset);
+      if (day > asOfDay) {
+        continue;
+      }
+      sum += counts.get(day) ?? 0;
+    }
+    buckets.push(sum);
+  }
+  return buckets;
+}
+
 export function buildStreaksCard(
   dataset: PrivacySafeDataset,
   config: NormalizedConfig,
@@ -89,6 +118,15 @@ export function buildStreaksCard(
     config.plugins.streaks.include,
     config.plugins.streaks.exclude,
   );
+  const calendar = dataset.plugins.streaks.calendar;
+  const active = activeDaySet(calendar);
+  const asOfDay = zonedDay(dataset.asOf, dataset.timezone);
+  const weekly = weeklyContributionCounts(calendar, asOfDay);
+  const weekTotal = weekly[weekly.length - 1] ?? 0;
+  const currentStreak = currentStreakFromDays(active, asOfDay);
+  const longestStreak = longestStreakFromDays(active);
+  const activeDays = active.size;
+
   if (selected.length === 0) {
     return {
       plugin: "streaks",
@@ -96,27 +134,29 @@ export function buildStreaksCard(
       empty: true,
       emptyMessage: EMPTY_MESSAGES.streaks,
       items: [],
+      currentStreak,
+      longestStreak,
+      activeDays,
+      weekly,
+      weekTotal,
     };
   }
 
-  const calendar = dataset.plugins.streaks.calendar;
-  const active = activeDaySet(calendar);
-  const asOfDay = zonedDay(dataset.asOf, dataset.timezone);
   const values: Record<(typeof STREAKS_ITEM_IDS)[number], StreaksItem> = {
     current_streak: {
       id: "current_streak",
       label: LABELS.current_streak,
-      value: currentStreakFromDays(active, asOfDay),
+      value: currentStreak,
     },
     longest_streak: {
       id: "longest_streak",
       label: LABELS.longest_streak,
-      value: longestStreakFromDays(active),
+      value: longestStreak,
     },
     active_days: {
       id: "active_days",
       label: LABELS.active_days,
-      value: active.size,
+      value: activeDays,
     },
   };
 
@@ -137,5 +177,10 @@ export function buildStreaksCard(
     empty: false,
     emptyMessage: null,
     items,
+    currentStreak,
+    longestStreak,
+    activeDays,
+    weekly,
+    weekTotal,
   };
 }

@@ -117,3 +117,27 @@ export function polyline(options: {
 export function polygon(options: { points: string; fill: string }): string {
   return `<polygon points="${options.points}" fill="${options.fill}"/>`;
 }
+
+export function circle(options: {
+  cx: number;
+  cy: number;
+  r: number;
+  fill: string;
+}): string {
+  return `<circle cx="${formatCoord(options.cx)}" cy="${formatCoord(options.cy)}" r="${formatCoord(options.r)}" fill="${options.fill}"/>`;
+}
+
+export function linearGradient(options: {
+  id: string;
+  color: string;
+  startOpacity: number;
+  endOpacity: number;
+}): string {
+  return [
+    `<linearGradient id="${options.id}" x1="0" y1="0" x2="0" y2="1">`,
+    `<stop offset="0%" stop-color="${options.color}" stop-opacity="${formatCoord(options.startOpacity)}"/>`,
+    `<stop offset="100%" stop-color="${options.color}" stop-opacity="${formatCoord(options.endOpacity)}"/>`,
+    "</linearGradient>",
+  ].join("");
+}
+

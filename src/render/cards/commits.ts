@@ -1,62 +1,73 @@
 import type { CommitsCardModel } from "../../plugins/types.js";
-import { CARD_PADDING, CARD_WIDTH, ROW_HEIGHT, cardHeight } from "../layout.js";
+import {
+  CARD_PADDING,
+  CARD_WIDTH,
+  CONTENT_TOP,
+  cardHeight,
+} from "../layout.js";
 import { formatAverage, formatInteger, text } from "../svg.js";
 import { paletteFor, type RenderTheme } from "../theme.js";
 import { emptyBody, renderCardFrame } from "./chrome.js";
+
+function metricValue(item: CommitsCardModel["items"][number]): string {
+  return item.kind === "average"
+    ? formatAverage(item.value)
+    : formatInteger(item.value);
+}
 
 export function renderCommitsCard(
   model: CommitsCardModel,
   themeName: RenderTheme,
   width = CARD_WIDTH,
+  minHeight = 0,
 ): string {
   const theme = paletteFor(themeName);
   if (model.empty) {
-    const height = cardHeight(28);
     return renderCardFrame({
       width,
-      height,
+      height: cardHeight(28),
       title: model.title,
       theme,
+      icon: "commit",
+      minHeight,
       body: emptyBody(model.emptyMessage ?? "No commits items selected", theme),
     });
   }
 
-  const height = cardHeight(model.items.length * ROW_HEIGHT + 8);
-  const rows = model.items
-    .map((item, index) => {
-      const y = HEADER_HEIGHT_Y(index);
-      const value =
-        item.kind === "average"
-          ? formatAverage(item.value)
-          : formatInteger(item.value);
-      return [
-        text({
-          x: CARD_PADDING,
-          y,
-          value: item.label,
-          fill: theme.muted,
-        }),
-        text({
-          x: width - CARD_PADDING,
-          y,
-          value,
-          fill: theme.text,
-          weight: "600",
-          anchor: "end",
-        }),
-      ].join("\n");
-    })
-    .join("\n");
+  const count = Math.max(model.items.length, 1);
+  const inner = width - CARD_PADDING * 2;
+  const columnWidth = inner / count;
+  const heroSize = count === 1 ? 24 : 22;
+  const parts = model.items.map((item, index) => {
+    const center = CARD_PADDING + columnWidth * index + columnWidth / 2;
+    return [
+      text({
+        x: center,
+        y: CONTENT_TOP + 22,
+        value: metricValue(item),
+        fill: theme.text,
+        size: heroSize,
+        weight: "700",
+        anchor: "middle",
+      }),
+      text({
+        x: center,
+        y: CONTENT_TOP + 40,
+        value: item.label,
+        fill: theme.muted,
+        size: 11,
+        anchor: "middle",
+      }),
+    ].join("\n");
+  });
 
   return renderCardFrame({
     width,
-    height,
+    height: cardHeight(52),
     title: model.title,
     theme,
-    body: rows,
+    icon: "commit",
+    minHeight,
+    body: parts.join("\n"),
   });
-}
-
-function HEADER_HEIGHT_Y(index: number): number {
-  return 52 + index * ROW_HEIGHT;
 }

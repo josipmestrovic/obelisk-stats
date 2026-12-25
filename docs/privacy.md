@@ -52,4 +52,4 @@ See [`docs/data-fetched.md`](data-fetched.md) for every GraphQL field requested.
 
 ## Tests
 
-Fixture sentinels `PRIV_SENTINEL_REPO_9f3a`, `PRIV_SENTINEL_DESC_9f3a`, `PRIV_SENTINEL_TOPIC_9f3a`, and `PRIV_SENTINEL_OWNER_9f3a` are asserted absent from the redacted dataset, logs, SVGs, snippets, dry-run reports, Action outputs, and commit messages.
+Fixture sentinels `PRIV_SENTINEL_REPO_9f3a`, `PRIV_SENTINEL_OWNED_9f3a`, `PRIV_SENTINEL_DESC_9f3a`, `PRIV_SENTINEL_TOPIC_9f3a`, and `PRIV_SENTINEL_OWNER_9f3a` are asserted absent from the redacted dataset, logs, SVGs, snippets, dry-run reports, Action outputs, and commit messages.

@@ -45,7 +45,7 @@ jobs:
 
 The snippet generator owns the content between those markers on later runs. Cache-bust query params are optional. The proposed default is none, because the SVG files themselves change.
 
-6. First run: `workflow_dispatch` after merge. Confirm `metrics` branch files are Obelisk SVGs with footer `made with Obelisk`. Confirm no private repo names in the SVG text.
+6. First run: `workflow_dispatch` after merge. Confirm `metrics` branch files are Obelisk SVGs. Confirm the composite profile SVG contains `made with Obelisk` once and per-plugin SVGs contain no footer. Confirm no private repo names in the SVG text.
 
 7. Secret: a human creates `OBELISK_TOKEN` as a read-only PAT. The workflow `GITHUB_TOKEN` remains the commit token.
 

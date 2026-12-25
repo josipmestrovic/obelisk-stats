@@ -43,6 +43,7 @@ Obelisk also supports filters that the current list does not use:
 - languages `show_percentages: false`
 - languages `groups`
 - global and per-plugin `exclude_repos`
+- root `exclude_forks` (default `true`)
 
 ## Proposed live profile config
 
@@ -54,8 +55,10 @@ timezone: Europe/Zagreb
 include_private: false
 theme: both
 columns: 2
+exclude_forks: true
 exclude_repos:
   - josipmestrovic/josipmestrovic
+  - josipmestrovic/untracked-docs
 
 output:
   branch: metrics
@@ -63,17 +66,25 @@ output:
   commit_message: "Update Obelisk stats"
 
 plugins:
+  commits:
+    include: [total_commits, avg_per_day, highest_day]
   activity:
     exclude: [contributed_to]
+  repositories:
+    exclude: [cards]
+  community: {}
+  streaks: {}
+  achievements:
+    exclude: [languages]
   languages:
     top: 8
     show_percentages: false
     exclude: [HTML, CSS, Shell, PLpgSQL, jq, Dockerfile]
     groups:
       "JS / TS": [JavaScript, TypeScript]
-  streaks: {}
   calendar:
     style: isometric
+  stargazers: {}
 ```
 
 `josipmestrovic/obelisk-stats` can be added to `exclude_repos` if that repository’s languages or stars should stay out of the profile numbers.

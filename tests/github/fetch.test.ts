@@ -32,7 +32,7 @@ test("fixture fetch walks contribution years and paginates repositories", async 
     new Date("2026-06-15T12:00:00.000Z"),
   );
   assert.equal(dataset.user.login, "fixture-user");
-  assert.equal(dataset.repositories.length, 4);
+  assert.equal(dataset.repositories.length, 6);
   assert.ok(
     dataset.repositories.some(
       (repository) => repository.nameWithOwner === "fixture-user/public-hello",

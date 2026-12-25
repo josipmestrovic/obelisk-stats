@@ -15,6 +15,7 @@ test("accepts the example YAML", () => {
   assert.equal(loaded.config.user, "josipmestrovic");
   assert.equal(loaded.config.timezone, "Europe/Zagreb");
   assert.equal(loaded.config.plugins.languages.showPercentages, false);
+  assert.equal(loaded.config.excludeForks, true);
   assert.deepEqual(loaded.config.plugins.commits.include, ["avg_per_day"]);
   assert.deepEqual(loaded.config.excludeRepos, [
     "josipmestrovic/josipmestrovic",
@@ -99,8 +100,25 @@ test("defaulting: omitted filters mean show-all; omitted show_percentages means 
   assert.equal(loaded.config.plugins.languages.showPercentages, true);
   assert.equal(loaded.config.plugins.languages.top, 8);
   assert.equal(loaded.config.plugins.calendar.style, "isometric");
+  assert.equal(loaded.config.excludeForks, true);
   assert.equal(loaded.config.output.branch, "metrics");
   assert.equal(loaded.config.output.commitMessage, "Update Obelisk stats");
+});
+
+test("exclude_forks false is preserved and non-boolean values fail schema validation", () => {
+  const loaded = loadConfigFromUnknown({
+    user: "fixture-user",
+    exclude_forks: false,
+  });
+  assert.equal(loaded.config.excludeForks, false);
+  assert.throws(
+    () =>
+      loadConfigFromUnknown({
+        user: "fixture-user",
+        exclude_forks: "yes",
+      }),
+    ConfigValidationError,
+  );
 });
 
 test("bare exclude_repos names normalize to user/name", () => {

@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file by hand. This re
 
 These notes cover the v1 work through Phase 5. They stay under **Unreleased** until a human publishes a release.
 
+### Visual redesign and star totals
+
+- Cards use title icons, row icons, tighter chrome, and a single composite footer.
+- The isometric calendar draws lifted 3D towers whose height follows contribution level.
+- Streaks show hero day counts and a 12-week contributions-per-week area sparkline.
+- Languages keep color dots and thin bars when `show_percentages` is `false`.
+- Achievements render as a compact two-column badge grid.
+- Composite layout pairs cards in a new order and stretches two-column rows to equal height.
+- Stars and forks count owned repositories only. Root `exclude_forks` defaults to `true` and also drops owned forks from star history and achievement stars.
+
 ### Fixed
 
 - Public runs with `include_private: false` no longer query GraphQL `viewer`, so GitHub Actions `GITHUB_TOKEN` can load profile data. Private runs still require `viewer.login` to match `config.user`.
@@ -16,7 +26,7 @@ These notes cover the v1 work through Phase 5. They stay under **Unreleased** un
 ### Filter features
 
 - Per-card `include` / `exclude` on commits, activity, repositories, community, streaks, achievements, languages, and stargazers. If both keys are set, `include` wins and the loader warns.
-- Languages `show_percentages: false` renders a ranked list of labels with no percentage numbers and no percentage bars. Languages `groups` merge member languages before sorting.
+- Languages `show_percentages: false` hides percentage numbers and keeps color dots and thin bars. Languages `groups` merge member languages before sorting.
 - Global and per-plugin `exclude_repos` drop matching repositories from rebuilt aggregates. Matching happens before redaction. Private matches and unmatched entries are reported as counts only.
 
 ### Added
