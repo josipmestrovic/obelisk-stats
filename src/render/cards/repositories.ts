@@ -114,21 +114,29 @@ export function renderRepositoriesCard(
         }),
       );
     }
-    parts.push(iconMarkup(STAR_ICON_PATH, width - CARD_PADDING - 92, y + 50, theme.muted, 0.75));
+    const forksLabel = `${formatInteger(card.forks)} forks`;
+    const starsLabel = formatInteger(card.stars);
+    const forksRight = width - CARD_PADDING - 12;
+    const forksWidth = forksLabel.length * 7;
+    const starsWidth = starsLabel.length * 7;
+    const starsRight = forksRight - forksWidth - 12;
+    const starsLeft = starsRight - starsWidth;
+    parts.push(iconMarkup(STAR_ICON_PATH, starsLeft - 16, y + 50, theme.muted, 0.75));
     parts.push(
       text({
-        x: width - CARD_PADDING - 76,
+        x: starsRight,
         y: y + 63,
-        value: formatInteger(card.stars),
+        value: starsLabel,
         fill: theme.muted,
         size: 12,
+        anchor: "end",
       }),
     );
     parts.push(
       text({
-        x: width - CARD_PADDING - 12,
+        x: forksRight,
         y: y + 63,
-        value: `${formatInteger(card.forks)} forks`,
+        value: forksLabel,
         fill: theme.muted,
         size: 12,
         anchor: "end",

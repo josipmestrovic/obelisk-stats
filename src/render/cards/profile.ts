@@ -40,11 +40,11 @@ export function renderPluginCard(
 }
 
 function readSvgSize(svg: string): { width: number; height: number } {
-  const widthMatch = /width="(\d+)"/.exec(svg);
-  const heightMatch = /height="(\d+)"/.exec(svg);
+  const widthMatch = /(?:^|\s)width="([0-9]+(?:\.[0-9]+)?)"/.exec(svg);
+  const heightMatch = /(?:^|\s)height="([0-9]+(?:\.[0-9]+)?)"/.exec(svg);
   return {
-    width: widthMatch === null ? CARD_WIDTH : Number(widthMatch[1]),
-    height: heightMatch === null ? 0 : Number(heightMatch[1]),
+    width: widthMatch?.[1] === undefined ? CARD_WIDTH : Number(widthMatch[1]),
+    height: heightMatch?.[1] === undefined ? 0 : Number(heightMatch[1]),
   };
 }
 

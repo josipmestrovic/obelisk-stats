@@ -79,7 +79,10 @@ export function buildAchievementsCard(
       plugin: "achievements",
       title: "Achievements",
       empty: true,
-      emptyMessage: EMPTY_MESSAGES.achievements,
+      emptyMessage:
+        selected.length === 0
+          ? EMPTY_MESSAGES.achievements
+          : "No ranked achievements",
       items: [],
     };
   }
