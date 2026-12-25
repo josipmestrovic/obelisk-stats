@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type { PrivacySafeDataset } from "../privacy/redact.js";
 import { zonedDay } from "../time/clock.js";
@@ -33,7 +34,7 @@ export function averageCommitsPerDay(
   const commitDays = calendar
     .filter((day) => day.commits > 0)
     .map((day) => day.date)
-    .sort((left, right) => left.localeCompare(right));
+    .sort(compareText);
   const first = commitDays[0];
   if (first === undefined) {
     return 0;

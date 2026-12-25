@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type { PrivacySafeDataset } from "../privacy/redact.js";
 import { filterItems } from "./filter-items.js";
@@ -29,7 +30,7 @@ function sortLanguageEntries(
     if (right.size !== left.size) {
       return right.size - left.size;
     }
-    return left.label.localeCompare(right.label);
+    return compareText(left.label, right.label);
   });
 }
 
@@ -49,9 +50,7 @@ export function buildLanguagesCard(
     dataset.plugins.languages.languages,
     plugin.groups,
   );
-  const canonical = Object.keys(grouped).sort((left, right) =>
-    left.localeCompare(right),
-  );
+  const canonical = Object.keys(grouped).sort(compareText);
   const selected = filterItems(canonical, plugin.include, plugin.exclude);
   const ranked = sortLanguageEntries(
     selected.map((label) => ({

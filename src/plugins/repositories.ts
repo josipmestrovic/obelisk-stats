@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type {
   PrivacySafeDataset,
@@ -36,7 +37,7 @@ function primaryLanguage(languages: Record<string, number>): string | null {
     if (right[1] !== left[1]) {
       return right[1] - left[1];
     }
-    return left[0].localeCompare(right[0]);
+    return compareText(left[0], right[0]);
   });
   return ranked[0]?.[0] ?? null;
 }
@@ -47,7 +48,7 @@ function publicCards(
   return repositories
     .filter(isPublicRepository)
     .filter((repository) => repository.owned)
-    .sort((left, right) => left.nameWithOwner.localeCompare(right.nameWithOwner))
+    .sort((left, right) => compareText(left.nameWithOwner, right.nameWithOwner))
     .map((repository) => ({
       name: repository.name,
       nameWithOwner: repository.nameWithOwner,

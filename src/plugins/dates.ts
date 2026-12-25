@@ -58,5 +58,11 @@ export function addMonths(yearMonth: string, delta: number): string {
 }
 
 export function compareYmd(left: string, right: string): number {
-  return left.localeCompare(right);
+  if (left < right) {
+    return -1;
+  }
+  if (left > right) {
+    return 1;
+  }
+  return 0;
 }

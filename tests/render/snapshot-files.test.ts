@@ -15,9 +15,15 @@ const snapshotDir = join(
 );
 
 test("every committed snapshot and snippet contains none of the privacy sentinel strings", () => {
-  const files = readdirSync(snapshotDir).sort((left, right) =>
-    left.localeCompare(right),
-  );
+  const files = readdirSync(snapshotDir).sort((left, right) => {
+    if (left < right) {
+      return -1;
+    }
+    if (left > right) {
+      return 1;
+    }
+    return 0;
+  });
   assert.equal(files.length > 0, true);
   for (const file of files) {
     const content = readFileSync(join(snapshotDir, file), "utf8");

@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type { PrivacySafeDataset } from "../privacy/redact.js";
 import { zonedDay } from "../time/clock.js";
@@ -18,7 +19,7 @@ export function monthlySparkline(
   const asOfMonth = monthKey(zonedDay(asOf, timezone));
   const months = events
     .map((event) => monthKey(zonedDay(event.starredAt, timezone)))
-    .sort((left, right) => left.localeCompare(right));
+    .sort(compareText);
   const first = months[0];
   if (first === undefined) {
     return [];

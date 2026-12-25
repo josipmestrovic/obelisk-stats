@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig } from "../config/types.js";
 import type { PrivacySafeDataset } from "../privacy/redact.js";
 import { zonedDay } from "../time/clock.js";
@@ -34,7 +35,7 @@ export function activeDaySet(
 }
 
 export function longestStreakFromDays(active: ReadonlySet<string>): number {
-  const ordered = [...active].sort((left, right) => left.localeCompare(right));
+  const ordered = [...active].sort(compareText);
   if (ordered.length === 0) {
     return 0;
   }
