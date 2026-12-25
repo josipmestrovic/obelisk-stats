@@ -51,6 +51,15 @@ test("commit message rejects a public repo name followed by a period", async () 
   );
 });
 
+test("commit message allows dotted filenames that only contain a repo name as a segment", async () => {
+  const { dataset } = await loadFixtureDataset();
+  const values = commitMessageDataset(dataset, []);
+  values.publicNames.push("profile", "light", "svg");
+  assert.doesNotThrow(() => {
+    assertCommitMessageSafe("Refresh profile.light.svg", values);
+  });
+});
+
 test("commit message rejects a public nameWithOwner and a private sentinel", async () => {
   const { dataset } = await loadFixtureDataset({ include_private: true });
   const values = commitMessageDataset(dataset, ["PRIV_SENTINEL_REPO_9f3a"]);
@@ -92,6 +101,14 @@ test("output directory cannot escape the workspace", () => {
     resolveWorkspaceOutputDir(workspace, "assets"),
     join(workspace, "assets"),
   );
+});
+
+test("symlinked workspace path still resolves output files for commit", () => {
+  const real = mkdtempSync(join(tmpdir(), "obelisk-real-ws-"));
+  const parent = mkdtempSync(join(tmpdir(), "obelisk-link-parent-"));
+  const link = join(parent, "workspace-link");
+  symlinkSync(real, link);
+  assert.equal(resolveWorkspaceOutputDir(link, "."), real);
 });
 
 test("output directory symlink cannot escape the workspace", () => {
@@ -331,6 +348,49 @@ test("untracked stale generated files are deleted without git add", async () => 
   assert.equal(
     log.some((args) => args[0] === "add" && args.includes("out/profile.dark.svg")),
     false,
+  );
+});
+
+test("commit succeeds when the workspace path is a symlink", async () => {
+  const real = mkdtempSync(join(tmpdir(), "obelisk-commit-real-"));
+  const parent = mkdtempSync(join(tmpdir(), "obelisk-commit-link-"));
+  const workspace = join(parent, "workspace-link");
+  symlinkSync(real, workspace);
+  const stagingDir = join(real, "staging");
+  const outputDir = resolveWorkspaceOutputDir(workspace, ".");
+  const generated = await generateObelisk({
+    configPath: writeTempConfig(BASE_CONFIG),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(generated.rendered);
+  writeOutputs(stagingDir, generated.rendered);
+  const log: string[][] = [];
+  const result = await commitGeneratedFiles({
+    runner: runnerWith((args) => {
+      if (args[0] === "config") {
+        return { code: 0, stdout: "set\n" };
+      }
+      if (args[0] === "ls-remote") {
+        return { code: 2 };
+      }
+      return { code: 0 };
+    }, log),
+    dryRun: false,
+    stagingDir,
+    outputDir,
+    files: [...Object.keys(generated.rendered.files), "snippet.md"],
+    branch: "metrics",
+    commitMessage: "Update Obelisk stats",
+    githubToken: "ghp_fake_commit_token",
+    workspace,
+    requirePush: true,
+  });
+  assert.equal(result.committed, true);
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("profile.light.svg")),
+    true,
   );
 });
 

@@ -10,14 +10,47 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function isNameChar(value: string | undefined): boolean {
+  return value !== undefined && /[A-Za-z0-9_-]/.test(value);
+}
+
+function isTokenBoundary(
+  message: string,
+  index: number,
+  side: "before" | "after",
+): boolean {
+  if (index < 0 || index >= message.length) {
+    return true;
+  }
+  const current = message[index];
+  if (isNameChar(current)) {
+    return false;
+  }
+  if (current === ".") {
+    const neighbor = side === "before" ? message[index - 1] : message[index + 1];
+    if (isNameChar(neighbor)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function containsWholeToken(message: string, value: string): boolean {
   if (value.length === 0) {
     return false;
   }
-  const pattern = new RegExp(
-    `(^|[^A-Za-z0-9_-])${escapeRegExp(value)}([^A-Za-z0-9_-]|$)`,
-  );
-  return pattern.test(message);
+  const pattern = new RegExp(escapeRegExp(value), "g");
+  for (const match of message.matchAll(pattern)) {
+    const start = match.index ?? 0;
+    const end = start + value.length;
+    if (
+      isTokenBoundary(message, start - 1, "before") &&
+      isTokenBoundary(message, end, "after")
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function publicRepositoryNames(dataset: PrivacySafeDataset): string[] {

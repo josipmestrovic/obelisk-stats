@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { resolveWorkspaceOutputDir } from "./paths.js";
 import {
   readGeneratedSvgMap,
   removeStaleGeneratedFiles,
@@ -167,8 +169,9 @@ function relativeOutputPath(
   outputDir: string,
   name: string,
 ): string {
+  const workspaceRoot = realpathSync(resolve(workspace));
   const absolute = join(outputDir, name);
-  const rel = relative(workspace, absolute);
+  const rel = relative(workspaceRoot, absolute);
   if (rel.startsWith("..") || rel.length === 0) {
     throw new Error("Output directory must stay inside the workspace");
   }
@@ -183,12 +186,18 @@ export async function commitGeneratedFiles(
   }
 
   await checkoutOutputBranch(options.runner, options.branch, options.githubToken);
+  const workspaceRoot = realpathSync(resolve(options.workspace));
+  const storedRelative = relative(workspaceRoot, resolve(options.outputDir));
+  const outputDir = resolveWorkspaceOutputDir(
+    options.workspace,
+    storedRelative.length === 0 ? "." : storedRelative,
+  );
 
   const svgNames = svgFileNames(options.files);
   const stagedSvgs = readGeneratedSvgMap(options.stagingDir, svgNames);
-  const stale = staleGeneratedFiles(options.outputDir, options.files);
+  const stale = staleGeneratedFiles(outputDir, options.files);
   const changed =
-    svgBytesChanged(options.outputDir, stagedSvgs) || stale.length > 0;
+    svgBytesChanged(outputDir, stagedSvgs) || stale.length > 0;
   if (!changed) {
     return { changed: false, committed: false };
   }
@@ -200,16 +209,16 @@ export async function commitGeneratedFiles(
     throw new Error("Missing commit token");
   }
 
-  copyGeneratedFiles(options.stagingDir, options.outputDir, options.files);
-  const removed = removeStaleGeneratedFiles(options.outputDir, options.files);
+  copyGeneratedFiles(options.stagingDir, outputDir, options.files);
+  const removed = removeStaleGeneratedFiles(outputDir, options.files);
   await ensureIdentity(options.runner);
 
   const relativeFiles = options.files.map((name) =>
-    relativeOutputPath(options.workspace, options.outputDir, name),
+    relativeOutputPath(options.workspace, outputDir, name),
   );
   await requireOk(options.runner, ["add", "--", ...relativeFiles]);
   for (const name of removed) {
-    const rel = relativeOutputPath(options.workspace, options.outputDir, name);
+    const rel = relativeOutputPath(options.workspace, outputDir, name);
     const tracked = await options.runner.run([
       "ls-files",
       "--error-unmatch",
