@@ -18,6 +18,16 @@ function nearestExisting(path: string): string {
   return current;
 }
 
+export function canonicalizePath(path: string): string {
+  const resolved = resolve(path);
+  const existing = nearestExisting(resolved);
+  const realExisting = realpathSync(existing);
+  if (existing === resolved) {
+    return realExisting;
+  }
+  return resolve(realExisting, relative(existing, resolved));
+}
+
 export function resolveWorkspaceOutputDir(
   workspace: string,
   dir: string,

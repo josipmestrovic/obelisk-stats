@@ -60,6 +60,20 @@ test("commit message allows dotted filenames that only contain a repo name as a 
   });
 });
 
+test("commit message rejects a dotted public repo name next to another dotted segment", async () => {
+  const { dataset } = await loadFixtureDataset();
+  const values = commitMessageDataset(dataset, []);
+  values.publicNames.push("chart.js");
+  assert.throws(
+    () => assertCommitMessageSafe("Update chart.js.bak", values),
+    /Commit message must not contain repository data/,
+  );
+  assert.throws(
+    () => assertCommitMessageSafe("Refresh foo.chart.js", values),
+    /Commit message must not contain repository data/,
+  );
+});
+
 test("commit message rejects a public nameWithOwner and a private sentinel", async () => {
   const { dataset } = await loadFixtureDataset({ include_private: true });
   const values = commitMessageDataset(dataset, ["PRIV_SENTINEL_REPO_9f3a"]);
@@ -348,6 +362,49 @@ test("untracked stale generated files are deleted without git add", async () => 
   assert.equal(
     log.some((args) => args[0] === "add" && args.includes("out/profile.dark.svg")),
     false,
+  );
+});
+
+test("commit succeeds when outputDir is spelled through a symlinked workspace", async () => {
+  const real = mkdtempSync(join(tmpdir(), "obelisk-commit-spell-real-"));
+  const parent = mkdtempSync(join(tmpdir(), "obelisk-commit-spell-link-"));
+  const workspace = join(parent, "workspace-link");
+  symlinkSync(real, workspace);
+  const stagingDir = join(real, "staging");
+  const outputDir = join(workspace, "out");
+  const generated = await generateObelisk({
+    configPath: writeTempConfig(BASE_CONFIG),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(generated.rendered);
+  writeOutputs(stagingDir, generated.rendered);
+  const log: string[][] = [];
+  const result = await commitGeneratedFiles({
+    runner: runnerWith((args) => {
+      if (args[0] === "config") {
+        return { code: 0, stdout: "set\n" };
+      }
+      if (args[0] === "ls-remote") {
+        return { code: 2 };
+      }
+      return { code: 0 };
+    }, log),
+    dryRun: false,
+    stagingDir,
+    outputDir,
+    files: [...Object.keys(generated.rendered.files), "snippet.md"],
+    branch: "metrics",
+    commitMessage: "Update Obelisk stats",
+    githubToken: "ghp_fake_commit_token",
+    workspace,
+    requirePush: true,
+  });
+  assert.equal(result.committed, true);
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("out/profile.light.svg")),
+    true,
   );
 });
 

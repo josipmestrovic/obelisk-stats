@@ -18,6 +18,7 @@ function isTokenBoundary(
   message: string,
   index: number,
   side: "before" | "after",
+  valueHasDot: boolean,
 ): boolean {
   if (index < 0 || index >= message.length) {
     return true;
@@ -26,7 +27,7 @@ function isTokenBoundary(
   if (isNameChar(current)) {
     return false;
   }
-  if (current === ".") {
+  if (!valueHasDot && current === ".") {
     const neighbor = side === "before" ? message[index - 1] : message[index + 1];
     if (isNameChar(neighbor)) {
       return false;
@@ -39,13 +40,14 @@ function containsWholeToken(message: string, value: string): boolean {
   if (value.length === 0) {
     return false;
   }
+  const valueHasDot = value.includes(".");
   const pattern = new RegExp(escapeRegExp(value), "g");
   for (const match of message.matchAll(pattern)) {
     const start = match.index ?? 0;
     const end = start + value.length;
     if (
-      isTokenBoundary(message, start - 1, "before") &&
-      isTokenBoundary(message, end, "after")
+      isTokenBoundary(message, start - 1, "before", valueHasDot) &&
+      isTokenBoundary(message, end, "after", valueHasDot)
     ) {
       return true;
     }
