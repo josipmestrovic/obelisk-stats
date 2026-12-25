@@ -1,0 +1,34 @@
+{
+  "user": {
+    "contributionsCollection": {
+      "startedAt": "2026-01-01T00:00:00.000Z",
+      "endedAt": "2026-06-15T12:00:00.000Z",
+      "totalRepositoriesWithContributedCommits": 1,
+      "totalRepositoriesWithContributedIssues": 0,
+      "totalRepositoriesWithContributedPullRequests": 0,
+      "totalRepositoriesWithContributedPullRequestReviews": 0,
+      "commitContributionsByRepository": [
+        {
+          "repository": {
+            "id": "R_public_hello",
+            "nameWithOwner": "fixture-user/public-hello",
+            "isPrivate": false
+          },
+          "contributions": {
+            "pageInfo": { "hasNextPage": true, "endCursor": "commit-day-1" },
+            "nodes": [
+              {
+                "occurredAt": "2026-06-01T00:00:00Z",
+                "commitCount": 2,
+                "isRestricted": false
+              }
+            ]
+          }
+        }
+      ],
+      "issueContributionsByRepository": [],
+      "pullRequestContributionsByRepository": [],
+      "pullRequestReviewContributionsByRepository": []
+    }
+  }
+}

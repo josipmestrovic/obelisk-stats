@@ -1,0 +1,12 @@
+{
+  "node": {
+    "id": "R_public_hello",
+    "stargazers": {
+      "pageInfo": { "hasNextPage": true, "endCursor": "star-cursor-1" },
+      "edges": [
+        { "starredAt": "2026-01-10T00:00:00Z" },
+        { "starredAt": "2026-02-10T00:00:00Z" }
+      ]
+    }
+  }
+}

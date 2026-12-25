@@ -1,0 +1,13 @@
+{
+  "viewer": { "login": "fixture-user" },
+  "user": {
+    "login": "fixture-user",
+    "createdAt": "2024-01-15T00:00:00Z",
+    "followers": { "totalCount": 12 },
+    "following": { "totalCount": 3 },
+    "organizations": { "totalCount": 1 },
+    "contributionsCollection": {
+      "contributionYears": [2026, 2025]
+    }
+  }
+}

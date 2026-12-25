@@ -1,0 +1,16 @@
+{
+  "user": {
+    "contributionsCollection": {
+      "startedAt": "2025-01-01T00:00:00.000Z",
+      "endedAt": "2025-12-31T23:59:59.999Z",
+      "totalRepositoriesWithContributedCommits": 0,
+      "totalRepositoriesWithContributedIssues": 0,
+      "totalRepositoriesWithContributedPullRequests": 0,
+      "totalRepositoriesWithContributedPullRequestReviews": 0,
+      "commitContributionsByRepository": [],
+      "issueContributionsByRepository": [],
+      "pullRequestContributionsByRepository": [],
+      "pullRequestReviewContributionsByRepository": []
+    }
+  }
+}
