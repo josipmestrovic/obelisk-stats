@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/josipmestrovic/obelisk-stats/schema/obelisk.schema.json",
+  "title": "Obelisk configuration stub",
+  "description": "Phase 1 stub. Later phases tighten validation. Fields are optional so the stub can name include, exclude, show_percentages, groups, and exclude_repos before the loader exists.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "user": { "type": "string" },
+    "timezone": { "type": "string" },
+    "include_private": { "type": "boolean" },
+    "theme": { "type": "string" },
+    "columns": { "type": "integer" },
+    "exclude_repos": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "plugins": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "include": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "exclude": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "exclude_repos": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "show_percentages": { "type": "boolean" },
+          "groups": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "top": { "type": "integer" },
+          "style": { "type": "string" }
+        }
+      }
+    }
+  }
+}

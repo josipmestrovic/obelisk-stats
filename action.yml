@@ -1,0 +1,45 @@
+name: Obelisk
+description: Generate deterministic SVG statistics cards for a GitHub profile README.
+inputs:
+  token:
+    description: Read-only GitHub token used as OBELISK_TOKEN for data access.
+    required: true
+  config:
+    description: Path to the Obelisk config file.
+    required: false
+    default: .github/obelisk.yml
+  dry_run:
+    description: Compute results without writing files or committing.
+    required: false
+    default: "false"
+  build_from_source:
+    description: Install, compile, and run from the checked-out action tree.
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Build from source
+      if: inputs.build_from_source == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --include=dev
+        npm run build
+    - name: Require prebuilt output
+      if: inputs.build_from_source != 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        if [ ! -f dist/action.js ]; then
+          echo "dist/action.js is missing. Set build_from_source to true; this repository does not commit compiled output."
+          exit 1
+        fi
+    - name: Run Obelisk action stub
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        OBELISK_TOKEN: ${{ inputs.token }}
+        OBELISK_CONFIG: ${{ inputs.config }}
+        OBELISK_DRY_RUN: ${{ inputs.dry_run }}
+      run: node dist/action.js
