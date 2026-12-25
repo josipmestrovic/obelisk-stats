@@ -1,0 +1,41 @@
+# Languages
+
+The languages card ranks GitHub language sizes from remaining repositories. In this card, frequency means language size in bytes.
+
+## Pipeline
+
+1. Sum language byte sizes across remaining repositories. Private repositories contribute size only.
+2. Apply `groups` before sorting. Example: `"JS / TS": [JavaScript, TypeScript]` becomes one item whose size is the sum. Member languages do not also appear separately.
+3. A language may belong to at most one group.
+4. Apply `include` / `exclude` to the post-group labels.
+5. Sort by size descending, then label ascending for ties.
+6. Apply `top` (default `8`).
+7. If `show_percentages` is `true` (default), render percent numbers and bars from the sizes of the displayed set.
+8. If `show_percentages` is `false`, render a ranked list of labels only: no percentage numbers and no percentage bars.
+
+## Options
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `top` | `8` | Ranked list length, 1–20 |
+| `show_percentages` | `true` | `false` shows rank index and label only |
+| `groups` | `{}` | Merge languages before sorting |
+| `include` / `exclude` | unset | Applied to post-group labels |
+
+```yaml
+plugins:
+  languages:
+    top: 8
+    show_percentages: false
+    exclude: [HTML, CSS, Shell]
+    groups:
+      "JS / TS": [JavaScript, TypeScript]
+```
+
+## Data source
+
+Language sizes on remaining repositories after `exclude_repos` and redaction.
+
+## Privacy
+
+Private repositories contribute byte sizes only. Private names never appear as labels.

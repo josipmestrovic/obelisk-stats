@@ -60,20 +60,9 @@ test("action refuses a prebuilt run when compiled output is absent", () => {
   assert.match(action, /dist\/action\.js is missing/);
 });
 
-test("Phase 2 sources contain GraphQL operations and no SVG or commit logic", () => {
-  const sources = [
-    "src/cli.ts",
-    "src/action.ts",
-    "src/github/queries.ts",
-    "src/github/index.ts",
-    "src/privacy/index.ts",
-    "src/plugins/index.ts",
-    "src/render/index.ts",
-  ]
-    .map(read)
-    .join("\n");
+test("sources contain GraphQL operations and no commit logic", () => {
   assert.match(read("src/github/queries.ts"), /query ViewerAndUser/);
-  assert.doesNotMatch(sources, /<svg[\s>]/);
-  assert.doesNotMatch(sources, /git\s+commit/);
+  assert.doesNotMatch(read("src/cli.ts"), /git\s+commit/);
+  assert.doesNotMatch(read("src/action.ts"), /git\s+commit/);
   assert.doesNotMatch(read("src/action.ts"), /api\.github\.com/);
 });

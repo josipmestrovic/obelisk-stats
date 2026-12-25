@@ -6,8 +6,8 @@ Obelisk includes or will include the following third-party material.
 Primer Octicons (star icon path)
 --------------------------------------------------------------------------------
 
-The star icon path is taken from GitHub's Primer Octicons and used under the MIT
-License.
+The star icon path is taken from GitHub's Primer Octicons (`star-16`) and used
+under the MIT License. The path is included in `src/render/icons.ts`.
 
 MIT License
 
