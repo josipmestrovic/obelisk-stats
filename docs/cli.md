@@ -50,7 +50,9 @@ Private excluded repositories appear only as `matched_private: N`. Unmatched exc
 
 ## Output
 
-A normal run writes per-plugin SVGs, combined `profile.{light,dark}.svg` files, and `snippet.md` into `--out`. Theme `both` writes light and dark files. Theme `light` or `dark` writes that theme only.
+A normal run writes per-plugin SVGs, combined `profile.{light,dark}.svg` files, and `snippet.md` into `--out`. Theme `both` writes light and dark files. Theme `light` or `dark` writes that theme only. A later run deletes stale generated SVG and snippet files that the new theme no longer produces.
+
+Snippet URLs include `output.dir` when that directory is not `.`.
 
 The CLI does not commit. Use the [GitHub Action](action.md) when generated files should be pushed to `output.branch`.
 

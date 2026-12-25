@@ -15,7 +15,7 @@ See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example. Th
 | `columns` | `2` | Combined profile layout, `1` or `2` |
 | `exclude_repos` | `[]` | Global repository exclusions |
 | `output.branch` | `metrics` | Output branch used by the Action commit step and snippet URLs |
-| `output.dir` | `.` | Output directory on the output branch |
+| `output.dir` | `.` | Output directory on the output branch. The Action requires a relative path that stays inside the workspace |
 | `output.commit_message` | `Update Obelisk stats` | Commit message. Must not contain repository names from the dataset |
 | `plugins` | `{}` | Plugin objects keyed by plugin id |
 
@@ -131,4 +131,4 @@ A normal run writes:
 - `profile.{light,dark}.svg`
 - `snippet.md`
 
-The snippet uses `user` and `output.branch` to build `raw.githubusercontent.com` URLs for the profile repository `user/user`.
+The snippet uses `user`, `output.branch`, and `output.dir` to build `raw.githubusercontent.com` URLs for the profile repository `user/user`. When `output.dir` is `.`, the URLs point at the branch root.

@@ -1,7 +1,13 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { readGeneratedSvgMap, svgBytesChanged, svgFileNames } from "./write.js";
+import {
+  readGeneratedSvgMap,
+  removeStaleGeneratedFiles,
+  staleGeneratedFiles,
+  svgBytesChanged,
+  svgFileNames,
+} from "./write.js";
 
 export interface GitResult {
   code: number;
@@ -26,6 +32,7 @@ export interface CommitOptions {
   commitMessage: string;
   githubToken?: string;
   workspace: string;
+  requirePush?: boolean;
 }
 
 export interface CommitResult {
@@ -101,18 +108,41 @@ async function ensureIdentity(runner: GitRunner): Promise<void> {
   }
 }
 
+async function remoteBranchExists(
+  runner: GitRunner,
+  branch: string,
+  token: string | undefined,
+): Promise<boolean> {
+  const listed = await runner.run(
+    ["ls-remote", "--exit-code", "--heads", "origin", branch],
+    tokenEnv(token),
+  );
+  if (listed.code === 0) {
+    return true;
+  }
+  if (listed.code === 2) {
+    return false;
+  }
+  throw new Error("Git command failed");
+}
+
 async function checkoutOutputBranch(
   runner: GitRunner,
   branch: string,
   token: string | undefined,
 ): Promise<void> {
   const env = tokenEnv(token);
-  const fetched = await runner.run(["fetch", "origin", branch], env);
-  if (fetched.code === 0) {
-    await requireOk(runner, ["checkout", "-B", branch, `origin/${branch}`]);
+  const exists = await remoteBranchExists(runner, branch, token);
+  if (!exists) {
+    await requireOk(runner, ["checkout", "-B", branch]);
     return;
   }
-  await requireOk(runner, ["checkout", "-B", branch]);
+  await requireOk(
+    runner,
+    ["fetch", "origin", `+refs/heads/${branch}:refs/remotes/origin/${branch}`],
+    env,
+  );
+  await requireOk(runner, ["checkout", "-B", branch, "FETCH_HEAD"]);
 }
 
 function copyGeneratedFiles(
@@ -132,6 +162,19 @@ function copyGeneratedFiles(
   }
 }
 
+function relativeOutputPath(
+  workspace: string,
+  outputDir: string,
+  name: string,
+): string {
+  const absolute = join(outputDir, name);
+  const rel = relative(workspace, absolute);
+  if (rel.startsWith("..") || rel.length === 0) {
+    throw new Error("Output directory must stay inside the workspace");
+  }
+  return rel;
+}
+
 export async function commitGeneratedFiles(
   options: CommitOptions,
 ): Promise<CommitResult> {
@@ -143,19 +186,27 @@ export async function commitGeneratedFiles(
 
   const svgNames = svgFileNames(options.files);
   const stagedSvgs = readGeneratedSvgMap(options.stagingDir, svgNames);
-  const changed = svgBytesChanged(options.outputDir, stagedSvgs);
+  const stale = staleGeneratedFiles(options.outputDir, options.files);
+  const changed =
+    svgBytesChanged(options.outputDir, stagedSvgs) || stale.length > 0;
   if (!changed) {
     return { changed: false, committed: false };
   }
 
+  if (
+    options.requirePush === true &&
+    (options.githubToken === undefined || options.githubToken.length === 0)
+  ) {
+    throw new Error("Missing commit token");
+  }
+
   copyGeneratedFiles(options.stagingDir, options.outputDir, options.files);
+  const removed = removeStaleGeneratedFiles(options.outputDir, options.files);
   await ensureIdentity(options.runner);
 
-  const relativeFiles = options.files.map((name) => {
-    const absolute = join(options.outputDir, name);
-    const rel = relative(options.workspace, absolute);
-    return rel.length === 0 ? name : rel;
-  });
+  const relativeFiles = [...options.files, ...removed].map((name) =>
+    relativeOutputPath(options.workspace, options.outputDir, name),
+  );
   await requireOk(options.runner, ["add", "--", ...relativeFiles]);
   await requireOk(options.runner, [
     "commit",
@@ -169,6 +220,8 @@ export async function commitGeneratedFiles(
       ["push", "origin", `HEAD:refs/heads/${options.branch}`],
       tokenEnv(options.githubToken),
     );
+  } else if (options.requirePush === true) {
+    throw new Error("Missing commit token");
   }
 
   return { changed: true, committed: true };

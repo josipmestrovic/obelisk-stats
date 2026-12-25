@@ -49,9 +49,11 @@ No output contains a private repository name.
 
 ## Commit
 
-The generate step writes files to a staging directory. The commit step runs only when `dry_run` is false. It checks out `output.branch`, compares generated SVG bytes with the files already on that branch, and commits only when those SVG bytes changed. `snippet.md` is copied with the SVGs.
+The generate step writes files to a staging directory. `output.dir` must be a relative path that stays inside the workspace. The commit step runs only when `dry_run` is false. It checks out `output.branch` from the remote when that branch exists, compares generated SVG bytes with the files already on that branch, and commits when those SVG bytes changed or when stale generated files need removal. `snippet.md` is copied with the SVGs.
 
-The commit message is `output.commit_message`, or `Update Obelisk stats`. The message must not include repository names from the dataset.
+The commit step requires a commit token before it reports publication. A missing token fails with `Missing commit token`.
+
+The commit message is `output.commit_message`, or `Update Obelisk stats`. The generate step rejects a message that contains repository data from the dataset.
 
 If the output branch does not exist yet, the Action creates it from the current checkout.
 

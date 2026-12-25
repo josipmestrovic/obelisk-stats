@@ -20,6 +20,7 @@ These notes cover the v1 work through Phase 5. They stay under **Unreleased** un
 - Phase 3 renderer: plugin card models, include/exclude filters, languages groups and `show_percentages`, deterministic SVG cards, README snippet, snapshot tests, and per-plugin docs.
 - Phase 3 review fixes: locale-independent sorts, layout, and empty-state cards.
 - Phase 4 CLI and Action: full CLI flags, composite Action build/run/commit steps, privacy-safe dry-run report, generated file writes, and sentinel tests for logs, dry-run, outputs, and commit messages.
+- Phase 4 review fixes: output-branch fetch/checkout, commit-message matching, snippet output paths, workspace confinement, stale SVG cleanup, and required commit token.
 - Phase 5 documentation: final README, config/privacy/CLI/Action/plugin docs, migration notes, profile-repo PR plan, and manual release instructions.
 
 ### Documentation
