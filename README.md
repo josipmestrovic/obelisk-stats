@@ -24,6 +24,8 @@ npm run lint
 npm run build
 ```
 
+The composite action builds from source by default (`build_from_source: true`). Compiled `dist/` output is not committed.
+
 Configuration reference: [`docs/configuration.md`](docs/configuration.md).
 
 Privacy model: [`docs/privacy.md`](docs/privacy.md).

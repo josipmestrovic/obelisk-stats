@@ -24,8 +24,17 @@ runs:
       shell: bash
       working-directory: ${{ github.action_path }}
       run: |
-        npm ci
+        npm ci --include=dev
         npm run build
+    - name: Require prebuilt output
+      if: inputs.build_from_source != 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        if [ ! -f dist/action.js ]; then
+          echo "dist/action.js is missing. Set build_from_source to true; this repository does not commit compiled output."
+          exit 1
+        fi
     - name: Run Obelisk action stub
       shell: bash
       working-directory: ${{ github.action_path }}

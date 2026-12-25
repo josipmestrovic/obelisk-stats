@@ -49,6 +49,17 @@ test("CI workflow has no tag, release, contents write, or live token", () => {
   assert.doesNotMatch(workflow, /secrets\./);
 });
 
+test("action source build installs the compiler even when NODE_ENV is production", () => {
+  const action = read("action.yml");
+  assert.match(action, /npm ci --include=dev/);
+});
+
+test("action refuses a prebuilt run when compiled output is absent", () => {
+  const action = read("action.yml");
+  assert.match(action, /build_from_source != 'true'/);
+  assert.match(action, /dist\/action\.js is missing/);
+});
+
 test("Phase 2 sources contain GraphQL operations and no SVG or commit logic", () => {
   const sources = [
     "src/cli.ts",
