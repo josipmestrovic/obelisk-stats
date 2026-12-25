@@ -4,9 +4,26 @@ Obelisk requests only the GraphQL fields listed below. Every operation is a stat
 
 Repository-specific follow-up queries use node ids collected from earlier queries.
 
+## `UserProfile`
+
+Used when `include_private` is `false`. Variables: `$login`
+
+This query does not request `viewer`. GitHub Actions `GITHUB_TOKEN` is an installation token and public runs identify the account with `config.user`.
+
+- `user.login`
+- `user.createdAt`
+- `user.followers.totalCount`
+- `user.following.totalCount`
+- `user.organizations.totalCount`
+- `user.contributionsCollection.contributionYears`
+
+If `user.organizations` is forbidden, Obelisk retries `UserProfileWithoutOrganizations` and records the organization count as `0`.
+
 ## `ViewerAndUser`
 
-Variables: `$login`
+Used when `include_private` is `true`. Variables: `$login`
+
+A user token with private read access is required. `viewer.login` must match `config.user` with a case-insensitive exact match.
 
 - `viewer.login`
 - `user.login`
@@ -21,6 +38,8 @@ Variables: `$login`
 Variables: `$login`, `$after`
 
 Connection: `user.repositories(first: 100, after: $after, ownerAffiliations: [OWNER], orderBy: { field: UPDATED_AT, direction: DESC })`
+
+When `include_private` is `false`, Obelisk uses `OwnedRepositoriesPublic`, which adds `privacy: PUBLIC`.
 
 - `pageInfo.hasNextPage`
 - `pageInfo.endCursor`
@@ -45,6 +64,8 @@ Connection: `user.repositories(first: 100, after: $after, ownerAffiliations: [OW
 Variables: `$login`, `$after`
 
 Connection: `user.repositoriesContributedTo(first: 100, after: $after, includeUserRepositories: true, contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, PULL_REQUEST_REVIEW])`
+
+When `include_private` is `false`, Obelisk uses `ContributedRepositoriesPublic`, which adds `privacy: PUBLIC`.
 
 The node fields are the same as `OwnedRepositories`.
 
@@ -143,3 +164,5 @@ The repository is addressed by GraphQL node id after the `exclude_repos` step.
 - `node.stargazers.edges.starredAt`
 
 Stargazer user identities are not requested.
+
+GitHub Apps and `GITHUB_TOKEN` cannot list GraphQL stargazers for repositories they do not administer. When that field returns a permission error, Obelisk reads public daily counts from `GET /repos/{owner}/{repo}/stargazers/history` and keeps the repository `stargazerCount` if history is also unavailable.

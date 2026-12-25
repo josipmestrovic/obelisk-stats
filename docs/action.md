@@ -11,7 +11,7 @@ Pin the Action to a commit SHA, or to a tag after a human publishes a release. S
 | Data token | input `token` → `OBELISK_TOKEN` | Read-only GitHub GraphQL access |
 | Commit token | input `github_token` → `GITHUB_TOKEN` | Used only in the commit step |
 
-The default `GITHUB_TOKEN` is not used as the data token, because it cannot read the user's other private repositories. Store a read-only PAT as `OBELISK_TOKEN` when private aggregate access is needed.
+When `include_private` is `false`, the workflow `GITHUB_TOKEN` can be used as the data token for public profile data. Store a read-only PAT as `OBELISK_TOKEN` when `include_private` is `true`, because the default token cannot read the user's other private repositories.
 
 The caller workflow needs:
 

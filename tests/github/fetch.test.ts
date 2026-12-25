@@ -44,7 +44,7 @@ test("fixture fetch walks contribution years and paginates repositories", async 
   assert.equal(windowCalls.length, 2);
   assert.equal(windowCalls[1]?.variables.to, "2026-06-15T12:00:00.000Z");
   const ownedCalls = calls.filter(
-    (call) => call.operation === "OwnedRepositories",
+    (call) => call.operation === "OwnedRepositoriesPublic",
   );
   assert.equal(ownedCalls.length, 2);
   assert.equal(ownedCalls[1]?.variables.after, "owned-cursor-1");
@@ -55,10 +55,16 @@ test("stargazer pagination follows endCursor and uses node ids", async () => {
   const client = createGitHubClient(createFixtureTransport({ calls }));
   const stars = await fetchStarEvents(
     client,
-    ["R_public_hello"],
+    [
+      {
+        id: "R_public_hello",
+        nameWithOwner: "fixture-user/public-hello",
+        isPrivate: false,
+      },
+    ],
     new Date("2026-06-15T12:00:00.000Z"),
   );
-  assert.equal(stars.length, 3);
+  assert.equal(stars.events.length, 3);
   const starCalls = calls.filter(
     (call) => call.operation === "RepositoryStargazers",
   );
@@ -76,7 +82,11 @@ test("language pagination follows pageInfo.endCursor", async () => {
       query: string,
       variables: Record<string, unknown>,
     ): Promise<T> {
-      if (operation === "OwnedRepositories" && variables.after == null) {
+      if (
+        (operation === "OwnedRepositories" ||
+          operation === "OwnedRepositoriesPublic") &&
+        variables.after == null
+      ) {
         const page = (await base.request(operation, query, variables)) as {
           user: {
             repositories: {
@@ -137,12 +147,18 @@ test("star history drops events after frozen as_of", async () => {
   const client = createGitHubClient(transport);
   const stars = await fetchStarEvents(
     client,
-    ["R_public_hello"],
+    [
+      {
+        id: "R_public_hello",
+        nameWithOwner: "fixture-user/public-hello",
+        isPrivate: false,
+      },
+    ],
     new Date("2026-06-15T12:00:00.000Z"),
   );
-  assert.equal(stars.length, 3);
+  assert.equal(stars.events.length, 3);
   assert.equal(
-    stars.some((event) => event.starredAt === "2026-07-01T00:00:00Z"),
+    stars.events.some((event) => event.starredAt === "2026-07-01T00:00:00Z"),
     false,
   );
 });

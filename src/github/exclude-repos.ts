@@ -149,13 +149,22 @@ export function applyExcludeRepos(
   return { global, plugins, slices };
 }
 
-export function remainingRepositoryIdsAfterGlobalExclude(
+export function remainingRepositoriesAfterGlobalExclude(
   dataset: RawDataset,
   config: NormalizedConfig,
-): string[] {
+): RawRepository[] {
   return matchExcludeRepos(
     dataset.repositories,
     config.excludeRepos,
     config.user,
-  ).remaining.map((repository) => repository.id);
+  ).remaining;
+}
+
+export function remainingRepositoryIdsAfterGlobalExclude(
+  dataset: RawDataset,
+  config: NormalizedConfig,
+): string[] {
+  return remainingRepositoriesAfterGlobalExclude(dataset, config).map(
+    (repository) => repository.id,
+  );
 }

@@ -8,6 +8,9 @@ These notes cover the v1 work through Phase 5. They stay under **Unreleased** un
 
 ### Fixed
 
+- Public runs with `include_private: false` no longer query GraphQL `viewer`, so GitHub Actions `GITHUB_TOKEN` can load profile data. Private runs still require `viewer.login` to match `config.user`.
+- GraphQL stargazer listing permission errors fall back to the public star-history API instead of failing the run.
+- GitHub GraphQL failures now report a sanitized operation name, HTTP status, and error type/code/path.
 - Contribution pagination now uses GitHub's real `ContributionsCollection` schema. Issues, pull requests, and reviews page through their own collection connections. Commit days page through `commitContributionsByRepository.contributions` because `commitContributions` is not a field.
 
 ### Filter features

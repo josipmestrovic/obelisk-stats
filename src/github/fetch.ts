@@ -1,6 +1,7 @@
 import { compareText } from "../compare.js";
 import type { GitHubClient } from "./client.js";
-import { GitHubClientError } from "./client.js";
+import { GitHubClientError, isPermissionDenied } from "./client.js";
+import type { StarHistoryClient } from "./star-history.js";
 import type {
   PageInfo,
   RawContributionDay,
@@ -147,7 +148,11 @@ interface RepositoryQueryResult {
 async function paginateRepositories(
   client: GitHubClient,
   login: string,
-  operation: "OwnedRepositories" | "ContributedRepositories",
+  operation:
+    | "OwnedRepositories"
+    | "OwnedRepositoriesPublic"
+    | "ContributedRepositories"
+    | "ContributedRepositoriesPublic",
   owned: boolean,
 ): Promise<RawRepository[]> {
   const repositories: RawRepository[] = [];
@@ -162,7 +167,7 @@ async function paginateRepositories(
       throw new GitHubClientError("GitHub user was not found");
     }
     const connection =
-      operation === "OwnedRepositories"
+      operation === "OwnedRepositories" || operation === "OwnedRepositoriesPublic"
         ? data.user.repositories
         : data.user.repositoriesContributedTo;
     if (connection === undefined) {
@@ -657,20 +662,22 @@ async function fetchStargazers(
   return events;
 }
 
-export async function fetchUserProfile(
-  client: GitHubClient,
-  login: string,
-): Promise<RawUserProfile> {
-  const data = await client.query<{
-    user: {
-      login: string;
-      createdAt: string;
-      followers: { totalCount: number };
-      following: { totalCount: number };
-      organizations: { totalCount: number };
-      contributionsCollection: { contributionYears: number[] };
-    } | null;
-  }>("ViewerAndUser", { login });
+interface UserProfileQueryResult {
+  viewer?: { login: string } | null;
+  user: {
+    login: string;
+    createdAt: string;
+    followers: { totalCount: number };
+    following: { totalCount: number };
+    organizations?: { totalCount: number };
+    contributionsCollection: { contributionYears: number[] };
+  } | null;
+}
+
+function mapUserProfile(
+  data: UserProfileQueryResult,
+  organizationsFallback: number | undefined,
+): RawUserProfile {
   if (data.user === null) {
     throw new GitHubClientError("GitHub user was not found");
   }
@@ -679,27 +686,74 @@ export async function fetchUserProfile(
     createdAt: data.user.createdAt,
     followers: data.user.followers.totalCount,
     following: data.user.following.totalCount,
-    organizations: data.user.organizations.totalCount,
+    organizations:
+      data.user.organizations?.totalCount ?? organizationsFallback ?? 0,
     contributionYears: [...data.user.contributionsCollection.contributionYears],
   };
+}
+
+function isOrganizationsPermissionError(error: unknown): boolean {
+  return (
+    isPermissionDenied(error) &&
+    error instanceof GitHubClientError &&
+    (error.details.path === "user.organizations" ||
+      error.details.path === "organizations")
+  );
+}
+
+export async function fetchUserProfile(
+  client: GitHubClient,
+  login: string,
+  includePrivate = false,
+): Promise<RawUserProfile> {
+  if (includePrivate) {
+    const data = await client.query<UserProfileQueryResult>("ViewerAndUser", {
+      login,
+    });
+    const viewerLogin = data.viewer?.login;
+    if (
+      viewerLogin === undefined ||
+      viewerLogin.toLowerCase() !== login.toLowerCase()
+    ) {
+      throw new GitHubClientError("GitHub token does not match configured user");
+    }
+    return mapUserProfile(data, undefined);
+  }
+
+  try {
+    const data = await client.query<UserProfileQueryResult>("UserProfile", {
+      login,
+    });
+    return mapUserProfile(data, undefined);
+  } catch (error) {
+    if (!isOrganizationsPermissionError(error)) {
+      throw error;
+    }
+    const data = await client.query<UserProfileQueryResult>(
+      "UserProfileWithoutOrganizations",
+      { login },
+    );
+    return mapUserProfile(data, 0);
+  }
 }
 
 export async function fetchRawDataset(
   client: GitHubClient,
   login: string,
   asOf: Date,
+  includePrivate = false,
 ): Promise<RawDataset> {
-  const user = await fetchUserProfile(client, login);
+  const user = await fetchUserProfile(client, login, includePrivate);
   const owned = await paginateRepositories(
     client,
     login,
-    "OwnedRepositories",
+    includePrivate ? "OwnedRepositories" : "OwnedRepositoriesPublic",
     true,
   );
   const contributed = await paginateRepositories(
     client,
     login,
-    "ContributedRepositories",
+    includePrivate ? "ContributedRepositories" : "ContributedRepositoriesPublic",
     false,
   );
   const repositories = mergeRepositories(owned, contributed);
@@ -729,20 +783,81 @@ export async function fetchRawDataset(
   };
 }
 
+export interface StarRepositoryRef {
+  id: string;
+  nameWithOwner: string;
+  isPrivate: boolean;
+}
+
+export interface StarFetchResult {
+  events: RawStarEvent[];
+  countedRepositoryIds: Set<string>;
+}
+
+function synthesizeHistoryEvents(
+  repositoryId: string,
+  days: ReadonlyArray<{ date: string; count: number }>,
+  asOfMs: number,
+): RawStarEvent[] {
+  const events: RawStarEvent[] = [];
+  for (const day of days) {
+    const starredAt = `${day.date}T00:00:00.000Z`;
+    if (new Date(starredAt).getTime() > asOfMs) {
+      continue;
+    }
+    for (let index = 0; index < day.count; index += 1) {
+      events.push({ repositoryId, starredAt });
+    }
+  }
+  return events;
+}
+
 export async function fetchStarEvents(
   client: GitHubClient,
-  repositoryIds: readonly string[],
+  repositories: readonly StarRepositoryRef[],
   asOf: Date,
-): Promise<RawStarEvent[]> {
+  starHistory?: StarHistoryClient,
+): Promise<StarFetchResult> {
   const stars: RawStarEvent[] = [];
+  const countedRepositoryIds = new Set<string>();
   const asOfMs = asOf.getTime();
-  const sortedIds = [...repositoryIds].sort(compareText);
-  for (const repositoryId of sortedIds) {
-    const events = await fetchStargazers(client, repositoryId);
-    for (const event of events) {
-      if (new Date(event.starredAt).getTime() <= asOfMs) {
-        stars.push(event);
+  const sorted = [...repositories].sort((left, right) =>
+    compareText(left.id, right.id),
+  );
+  for (const repository of sorted) {
+    try {
+      const events = await fetchStargazers(client, repository.id);
+      for (const event of events) {
+        if (new Date(event.starredAt).getTime() <= asOfMs) {
+          stars.push(event);
+        }
       }
+      countedRepositoryIds.add(repository.id);
+      continue;
+    } catch (error) {
+      if (!isPermissionDenied(error)) {
+        throw error;
+      }
+    }
+
+    if (starHistory === undefined) {
+      continue;
+    }
+
+    try {
+      const days = await starHistory.fetchDailyCounts(repository.nameWithOwner);
+      stars.push(...synthesizeHistoryEvents(repository.id, days, asOfMs));
+      countedRepositoryIds.add(repository.id);
+    } catch (error) {
+      if (
+        error instanceof GitHubClientError &&
+        (isPermissionDenied(error) ||
+          error.message === "GitHub star history request failed: status=404" ||
+          error.message === "GitHub star history request failed: status=422")
+      ) {
+        continue;
+      }
+      throw error;
     }
   }
   stars.sort((left, right) => {
@@ -752,12 +867,13 @@ export async function fetchStarEvents(
     }
     return compareText(left.repositoryId, right.repositoryId);
   });
-  return stars;
+  return { events: stars, countedRepositoryIds };
 }
 
 export function attachStarEvents(
   dataset: RawDataset,
   stars: readonly RawStarEvent[],
+  countedRepositoryIds?: ReadonlySet<string>,
 ): RawDataset {
   const counts = new Map<string, number>();
   for (const event of stars) {
@@ -765,10 +881,18 @@ export function attachStarEvents(
   }
   return {
     ...dataset,
-    repositories: dataset.repositories.map((repository) => ({
-      ...repository,
-      stargazerCount: counts.get(repository.id) ?? 0,
-    })),
+    repositories: dataset.repositories.map((repository) => {
+      if (
+        countedRepositoryIds !== undefined &&
+        !countedRepositoryIds.has(repository.id)
+      ) {
+        return repository;
+      }
+      return {
+        ...repository,
+        stargazerCount: counts.get(repository.id) ?? 0,
+      };
+    }),
     stars: [...stars],
   };
 }

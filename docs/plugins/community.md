@@ -26,7 +26,7 @@ Optional `exclude_repos` is accepted and unioned with the global list. Community
 
 ## Data source
 
-Account profile fields from the viewer/user query.
+Account profile fields from the user query. Private runs also read `viewer.login` to confirm the token belongs to `config.user`.
 
 ## Privacy
 

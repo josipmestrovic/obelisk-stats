@@ -22,15 +22,38 @@ test("planned operations are all present as static strings", () => {
   assert.deepEqual(Object.keys(GRAPHQL_OPERATIONS).sort(), [
     "CommitContributionsByRepositoryPage",
     "ContributedRepositories",
+    "ContributedRepositoriesPublic",
     "ContributionWindow",
     "IssueContributionsPage",
     "OwnedRepositories",
+    "OwnedRepositoriesPublic",
     "PullRequestContributionsPage",
     "PullRequestReviewContributionsPage",
     "RepositoryLanguages",
     "RepositoryStargazers",
+    "UserProfile",
+    "UserProfileWithoutOrganizations",
     "ViewerAndUser",
   ]);
+});
+
+test("public profile and repository queries omit viewer and request public privacy", () => {
+  assert.doesNotMatch(GRAPHQL_OPERATIONS.UserProfile, /\bviewer\b/);
+  assert.doesNotMatch(
+    GRAPHQL_OPERATIONS.UserProfileWithoutOrganizations,
+    /\bviewer\b/,
+  );
+  assert.match(GRAPHQL_OPERATIONS.ViewerAndUser, /\bviewer\b/);
+  assert.match(GRAPHQL_OPERATIONS.OwnedRepositoriesPublic, /privacy: PUBLIC/);
+  assert.match(
+    GRAPHQL_OPERATIONS.ContributedRepositoriesPublic,
+    /privacy: PUBLIC/,
+  );
+  assert.doesNotMatch(GRAPHQL_OPERATIONS.OwnedRepositories, /privacy: PUBLIC/);
+  assert.doesNotMatch(
+    GRAPHQL_OPERATIONS.ContributedRepositories,
+    /privacy: PUBLIC/,
+  );
 });
 
 test("no query selects commitContributions as a direct ContributionsCollection field", () => {

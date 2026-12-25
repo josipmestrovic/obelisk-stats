@@ -23,10 +23,13 @@ async function loadRaw() {
   const ids = remainingRepositoryIdsAfterGlobalExclude(raw, loaded.config);
   const stars = await fetchStarEvents(
     client,
-    ids,
+    raw.repositories.filter((repository) => ids.includes(repository.id)),
     new Date("2026-06-15T12:00:00.000Z"),
   );
-  return { raw: attachStarEvents(raw, stars), asOf };
+  return {
+    raw: attachStarEvents(raw, stars.events, stars.countedRepositoryIds),
+    asOf,
+  };
 }
 
 test("global exclude_repos removes a public scratch repo from aggregates", async () => {

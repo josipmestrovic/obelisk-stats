@@ -35,7 +35,7 @@ Full flag list: [`docs/cli.md`](docs/cli.md).
 
 ### GitHub Action
 
-Store a read-only PAT as the repository secret `OBELISK_TOKEN`. The workflow `GITHUB_TOKEN` is the commit token only.
+When `include_private` is `false`, the workflow `GITHUB_TOKEN` can supply public profile data. Store a read-only PAT as `OBELISK_TOKEN` when private aggregate access is needed. The workflow `GITHUB_TOKEN` remains the commit token.
 
 ```yaml
 name: Obelisk profile cards

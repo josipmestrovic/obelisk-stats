@@ -12,9 +12,9 @@ test("pagination follows pageInfo.endCursor", async () => {
   const client = createGitHubClient(createFixtureTransport({ calls }));
   const first = await client.query<{
     user: { repositories: { pageInfo: { endCursor: string | null } } };
-  }>("OwnedRepositories", { login: "fixture-user", after: null });
+  }>("OwnedRepositoriesPublic", { login: "fixture-user", after: null });
   assert.equal(first.user.repositories.pageInfo.endCursor, "owned-cursor-1");
-  await client.query("OwnedRepositories", {
+  await client.query("OwnedRepositoriesPublic", {
     login: "fixture-user",
     after: first.user.repositories.pageInfo.endCursor,
   });
