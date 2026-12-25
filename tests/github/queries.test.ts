@@ -20,12 +20,65 @@ test("every query string is a constant without template interpolation of config 
 
 test("planned operations are all present as static strings", () => {
   assert.deepEqual(Object.keys(GRAPHQL_OPERATIONS).sort(), [
+    "CommitContributionsByRepositoryPage",
     "ContributedRepositories",
     "ContributionWindow",
-    "ContributionWindowPage",
+    "IssueContributionsPage",
     "OwnedRepositories",
+    "PullRequestContributionsPage",
+    "PullRequestReviewContributionsPage",
     "RepositoryLanguages",
     "RepositoryStargazers",
     "ViewerAndUser",
   ]);
+});
+
+test("no query selects commitContributions as a direct ContributionsCollection field", () => {
+  for (const [name, query] of Object.entries(GRAPHQL_OPERATIONS)) {
+    const withoutByRepository = query.replaceAll(
+      "commitContributionsByRepository",
+      "",
+    );
+    assert.equal(
+      withoutByRepository.includes("commitContributions"),
+      false,
+      `${name} must not select ContributionsCollection.commitContributions`,
+    );
+  }
+  assert.match(
+    GRAPHQL_OPERATIONS.ContributionWindow,
+    /commitContributionsByRepository/,
+  );
+  assert.match(
+    GRAPHQL_OPERATIONS.CommitContributionsByRepositoryPage,
+    /commitContributionsByRepository/,
+  );
+  assert.match(
+    GRAPHQL_OPERATIONS.CommitContributionsByRepositoryPage,
+    /contributions\(first: 100, after: \$after\)/,
+  );
+});
+
+test("per-kind contribution page queries declare only the variables they use", () => {
+  assert.match(GRAPHQL_OPERATIONS.IssueContributionsPage, /\$after: String/);
+  assert.doesNotMatch(
+    GRAPHQL_OPERATIONS.IssueContributionsPage,
+    /commitContributions|pullRequestContributions|pullRequestReviewContributions|\$commitAfter|\$issueAfter|\$pullRequestAfter|\$reviewAfter/,
+  );
+  assert.match(
+    GRAPHQL_OPERATIONS.PullRequestContributionsPage,
+    /pullRequestContributions\(first: 100, after: \$after\)/,
+  );
+  assert.doesNotMatch(
+    GRAPHQL_OPERATIONS.PullRequestContributionsPage,
+    /issueContributions|pullRequestReviewContributions|\$commitAfter|\$issueAfter|\$pullRequestAfter|\$reviewAfter/,
+  );
+  assert.match(
+    GRAPHQL_OPERATIONS.PullRequestReviewContributionsPage,
+    /pullRequestReviewContributions\(first: 100, after: \$after\)/,
+  );
+  assert.doesNotMatch(
+    GRAPHQL_OPERATIONS.PullRequestReviewContributionsPage,
+    /issueContributions\(|pullRequestContributions\(|\$commitAfter|\$issueAfter|\$pullRequestAfter|\$reviewAfter/,
+  );
 });

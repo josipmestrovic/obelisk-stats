@@ -147,7 +147,230 @@ test("star history drops events after frozen as_of", async () => {
   );
 });
 
-test("contribution connection pagination follows pageInfo.endCursor", async () => {
+interface ContributionWindowFixture {
+  user: {
+    contributionsCollection: {
+      totalRepositoriesWithContributedCommits: number;
+      totalRepositoriesWithContributedIssues: number;
+      totalRepositoriesWithContributedPullRequests: number;
+      totalRepositoriesWithContributedPullRequestReviews: number;
+      commitContributionsByRepository: Array<{
+        repository: { id: string; nameWithOwner: string; isPrivate: boolean };
+        contributions: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          nodes: Array<{
+            occurredAt: string;
+            commitCount: number;
+            isRestricted: boolean;
+          }>;
+        };
+      }>;
+      issueContributionsByRepository: Array<{
+        repository: { id: string; nameWithOwner: string; isPrivate: boolean };
+        contributions: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          nodes: Array<{ occurredAt: string; isRestricted: boolean }>;
+        };
+      }>;
+      pullRequestContributionsByRepository: Array<{
+        repository: { id: string; nameWithOwner: string; isPrivate: boolean };
+        contributions: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          nodes: Array<{ occurredAt: string; isRestricted: boolean }>;
+        };
+      }>;
+      pullRequestReviewContributionsByRepository: Array<{
+        repository: { id: string; nameWithOwner: string; isPrivate: boolean };
+        contributions: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          nodes: Array<{ occurredAt: string; isRestricted: boolean }>;
+        };
+      }>;
+    };
+  };
+}
+
+const helloRepo = {
+  id: "R_public_hello",
+  nameWithOwner: "fixture-user/public-hello",
+  isPrivate: false,
+};
+
+const libRepo = {
+  id: "R_public_lib",
+  nameWithOwner: "other-org/public-lib",
+  isPrivate: false,
+};
+
+function cloneWindow(name: string): ContributionWindowFixture {
+  return structuredClone(readFixture(name)) as ContributionWindowFixture;
+}
+
+function isoDay(offset: number): string {
+  const date = new Date(Date.UTC(2026, 0, 1 + offset, 0, 0, 0));
+  return date.toISOString();
+}
+
+function pagedWindow(
+  kind: "commits" | "issues" | "pullRequests" | "reviews",
+): ContributionWindowFixture {
+  const window = cloneWindow("ContributionWindow.2026.json");
+  const collection = window.user.contributionsCollection;
+  if (kind === "commits") {
+    collection.totalRepositoriesWithContributedCommits = 2;
+    collection.commitContributionsByRepository = [
+      {
+        repository: helloRepo,
+        contributions: {
+          pageInfo: { hasNextPage: true, endCursor: "commit-day-100" },
+          nodes: Array.from({ length: 100 }, (_, index) => ({
+            occurredAt: isoDay(index),
+            commitCount: 1,
+            isRestricted: false,
+          })),
+        },
+      },
+      {
+        repository: libRepo,
+        contributions: {
+          pageInfo: { hasNextPage: false, endCursor: "lib-commit-1" },
+          nodes: [
+            {
+              occurredAt: "2026-06-05T00:00:00Z",
+              commitCount: 3,
+              isRestricted: false,
+            },
+          ],
+        },
+      },
+    ];
+  } else if (kind === "issues") {
+    collection.issueContributionsByRepository[0]!.contributions.pageInfo = {
+      hasNextPage: true,
+      endCursor: "issue-day-100",
+    };
+  } else if (kind === "pullRequests") {
+    collection.pullRequestContributionsByRepository[0]!.contributions.pageInfo = {
+      hasNextPage: true,
+      endCursor: "pr-day-100",
+    };
+  } else {
+    collection.pullRequestReviewContributionsByRepository[0]!.contributions.pageInfo =
+      {
+        hasNextPage: true,
+        endCursor: "review-day-100",
+      };
+  }
+  return window;
+}
+
+function issuePage(after: unknown): unknown {
+  const start = after === "issue-page-1" ? 100 : 0;
+  const count = after === "issue-page-1" ? 5 : 100;
+  return {
+    user: {
+      contributionsCollection: {
+        issueContributions: {
+          pageInfo: {
+            hasNextPage: after !== "issue-page-1",
+            endCursor: after === "issue-page-1" ? null : "issue-page-1",
+          },
+          nodes: Array.from({ length: count }, (_, index) => ({
+            occurredAt: isoDay(start + index),
+            isRestricted: false,
+            issue: { repository: helloRepo },
+          })),
+        },
+      },
+    },
+  };
+}
+
+function pullRequestPage(after: unknown): unknown {
+  const start = after === "pr-page-1" ? 100 : 0;
+  const count = after === "pr-page-1" ? 7 : 100;
+  return {
+    user: {
+      contributionsCollection: {
+        pullRequestContributions: {
+          pageInfo: {
+            hasNextPage: after !== "pr-page-1",
+            endCursor: after === "pr-page-1" ? null : "pr-page-1",
+          },
+          nodes: Array.from({ length: count }, (_, index) => ({
+            occurredAt: isoDay(start + index),
+            isRestricted: false,
+            pullRequest: { repository: helloRepo },
+          })),
+        },
+      },
+    },
+  };
+}
+
+function reviewPage(after: unknown): unknown {
+  const start = after === "review-page-1" ? 100 : 0;
+  const count = after === "review-page-1" ? 4 : 100;
+  return {
+    user: {
+      contributionsCollection: {
+        pullRequestReviewContributions: {
+          pageInfo: {
+            hasNextPage: after !== "review-page-1",
+            endCursor: after === "review-page-1" ? null : "review-page-1",
+          },
+          nodes: Array.from({ length: count }, (_, index) => ({
+            occurredAt: isoDay(start + index),
+            isRestricted: false,
+            repository: libRepo,
+          })),
+        },
+      },
+    },
+  };
+}
+
+function commitFollowUpPage(after: unknown): unknown {
+  return {
+    user: {
+      contributionsCollection: {
+        commitContributionsByRepository: [
+          {
+            repository: helloRepo,
+            contributions: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes:
+                after === "commit-day-100"
+                  ? Array.from({ length: 5 }, (_, index) => ({
+                      occurredAt: isoDay(100 + index),
+                      commitCount: 2,
+                      isRestricted: false,
+                    }))
+                  : [],
+            },
+          },
+          {
+            repository: libRepo,
+            contributions: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                {
+                  occurredAt: "2026-12-31T00:00:00Z",
+                  commitCount: 99,
+                  isRestricted: false,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+async function fetchWithPagedKind(
+  kind: "commits" | "issues" | "pullRequests" | "reviews",
+): Promise<{ dataset: Awaited<ReturnType<typeof fetchRawDataset>>; calls: RecordedCall[] }> {
   const calls: RecordedCall[] = [];
   const base = createFixtureTransport({ calls });
   const transport: GraphQLTransport = {
@@ -159,34 +382,109 @@ test("contribution connection pagination follows pageInfo.endCursor", async () =
       if (operation === "ContributionWindow") {
         calls.push({ operation, query, variables });
         const from = typeof variables.from === "string" ? variables.from : "";
-        return readFixture(
-          from.startsWith("2025")
-            ? "ContributionWindow.2025.json"
-            : "ContributionWindow.2026.paged.json",
-        ) as T;
+        if (from.startsWith("2025")) {
+          return readFixture("ContributionWindow.2025.json") as T;
+        }
+        return pagedWindow(kind) as T;
       }
-      if (operation === "ContributionWindowPage") {
+      if (operation === "IssueContributionsPage") {
         calls.push({ operation, query, variables });
-        return readFixture(
-          variables.commitAfter === "flat-commit-1"
-            ? "ContributionWindowPage.commits.page2.json"
-            : "ContributionWindowPage.commits.page1.json",
-        ) as T;
+        return issuePage(variables.after) as T;
+      }
+      if (operation === "PullRequestContributionsPage") {
+        calls.push({ operation, query, variables });
+        return pullRequestPage(variables.after) as T;
+      }
+      if (operation === "PullRequestReviewContributionsPage") {
+        calls.push({ operation, query, variables });
+        return reviewPage(variables.after) as T;
+      }
+      if (operation === "CommitContributionsByRepositoryPage") {
+        calls.push({ operation, query, variables });
+        return commitFollowUpPage(variables.after) as T;
       }
       return base.request<T>(operation, query, variables);
     },
   };
-
   const client = createGitHubClient(transport);
   const dataset = await fetchRawDataset(
     client,
     "fixture-user",
     new Date("2026-06-15T12:00:00.000Z"),
   );
-  assert.equal(dataset.commits.length, 2);
+  return { dataset, calls };
+}
+
+test("issue pagination walks IssueContributionsPage when a repository has more than 100 issues", async () => {
+  const { dataset, calls } = await fetchWithPagedKind("issues");
+  assert.equal(dataset.issues.length, 105);
   const pageCalls = calls.filter(
-    (call) => call.operation === "ContributionWindowPage",
+    (call) => call.operation === "IssueContributionsPage",
   );
   assert.equal(pageCalls.length, 2);
-  assert.equal(pageCalls[1]?.variables.commitAfter, "flat-commit-1");
+  assert.equal(pageCalls[0]?.variables.after, null);
+  assert.equal(pageCalls[1]?.variables.after, "issue-page-1");
+  assert.equal(
+    pageCalls.every((call) => call.query.includes("commitContributions(") === false),
+    true,
+  );
+  assert.equal(
+    calls.some((call) => call.operation === "PullRequestContributionsPage"),
+    false,
+  );
+});
+
+test("pull request pagination walks PullRequestContributionsPage when a repository has more than 100 pull requests", async () => {
+  const { dataset, calls } = await fetchWithPagedKind("pullRequests");
+  assert.equal(dataset.pullRequests.length, 107);
+  const pageCalls = calls.filter(
+    (call) => call.operation === "PullRequestContributionsPage",
+  );
+  assert.equal(pageCalls.length, 2);
+  assert.equal(pageCalls[1]?.variables.after, "pr-page-1");
+});
+
+test("review pagination walks PullRequestReviewContributionsPage when a repository has more than 100 reviews", async () => {
+  const { dataset, calls } = await fetchWithPagedKind("reviews");
+  assert.equal(dataset.reviews.length, 104);
+  const pageCalls = calls.filter(
+    (call) => call.operation === "PullRequestReviewContributionsPage",
+  );
+  assert.equal(pageCalls.length, 2);
+  assert.equal(pageCalls[1]?.variables.after, "review-page-1");
+});
+
+test("commit pagination follows per-repository contribution cursors past 100 days", async () => {
+  const { dataset, calls } = await fetchWithPagedKind("commits");
+  const helloDays = dataset.commits.filter(
+    (row) => row.repositoryId === "R_public_hello",
+  );
+  const libDays = dataset.commits.filter(
+    (row) => row.repositoryId === "R_public_lib",
+  );
+  assert.equal(helloDays.length, 105);
+  assert.equal(
+    helloDays.reduce((sum, row) => sum + row.count, 0),
+    110,
+  );
+  assert.equal(libDays.length, 1);
+  assert.equal(libDays[0]?.count, 3);
+  assert.equal(
+    dataset.commits.some((row) => row.occurredAt === "2026-12-31T00:00:00Z"),
+    false,
+  );
+  const pageCalls = calls.filter(
+    (call) => call.operation === "CommitContributionsByRepositoryPage",
+  );
+  assert.equal(pageCalls.length, 1);
+  assert.equal(pageCalls[0]?.variables.after, "commit-day-100");
+  assert.equal(pageCalls[0]?.variables.from?.toString().startsWith("2026"), true);
+  assert.equal(
+    pageCalls.every(
+      (call) =>
+        call.query.includes("commitContributionsByRepository") &&
+        call.query.includes("commitContributions(") === false,
+    ),
+    true,
+  );
 });

@@ -265,10 +265,28 @@ function assertRepositoryCap(
   }
 }
 
+function contributionDayKey(row: RawContributionDay): string {
+  return `${row.repositoryId}\0${row.occurredAt}`;
+}
+
+function sortContributionDays(rows: RawContributionDay[]): RawContributionDay[] {
+  return [...rows].sort((left, right) => {
+    const byTime = compareText(left.occurredAt, right.occurredAt);
+    if (byTime !== 0) {
+      return byTime;
+    }
+    return compareText(left.repositoryId, right.repositoryId);
+  });
+}
+
 function collectByRepository(
   groups: readonly ByRepositoryContribution[],
   countFromNode: (node: ContributionNode) => number,
-): { rows: RawContributionDay[]; needsPage: boolean } {
+): {
+  rows: RawContributionDay[];
+  needsPage: boolean;
+  groups: ByRepositoryContribution[];
+} {
   const rows: RawContributionDay[] = [];
   let needsPage = false;
   for (const group of groups) {
@@ -289,28 +307,46 @@ function collectByRepository(
       });
     }
   }
-  return { rows, needsPage };
+  return { rows, needsPage, groups: [...groups] };
 }
 
-interface ContributionWindowPageResult {
+interface IssueContributionsPageResult {
   user: {
     contributionsCollection: {
-      commitContributions: {
-        pageInfo: PageInfo;
-        nodes: Array<ContributionNode | null>;
-      };
       issueContributions: {
         pageInfo: PageInfo;
         nodes: Array<ContributionNode | null>;
       };
+    };
+  } | null;
+}
+
+interface PullRequestContributionsPageResult {
+  user: {
+    contributionsCollection: {
       pullRequestContributions: {
         pageInfo: PageInfo;
         nodes: Array<ContributionNode | null>;
       };
+    };
+  } | null;
+}
+
+interface PullRequestReviewContributionsPageResult {
+  user: {
+    contributionsCollection: {
       pullRequestReviewContributions: {
         pageInfo: PageInfo;
         nodes: Array<ContributionNode | null>;
       };
+    };
+  } | null;
+}
+
+interface CommitContributionsByRepositoryPageResult {
+  user: {
+    contributionsCollection: {
+      commitContributionsByRepository: ByRepositoryContribution[];
     };
   } | null;
 }
@@ -350,39 +386,21 @@ async function paginateFlatContributions(
   login: string,
   from: string,
   to: string,
-  kind: "commits" | "issues" | "pullRequests" | "reviews",
+  kind: "issues" | "pullRequests" | "reviews",
 ): Promise<RawContributionDay[]> {
   const rows: RawContributionDay[] = [];
-  let commitAfter: string | null = null;
-  let issueAfter: string | null = null;
-  let pullRequestAfter: string | null = null;
-  let reviewAfter: string | null = null;
+  let after: string | null = null;
   let hasNextPage = true;
 
   while (hasNextPage) {
-    const data: ContributionWindowPageResult =
-      await client.query<ContributionWindowPageResult>("ContributionWindowPage", {
-        login,
-        from,
-        to,
-        commitAfter,
-        issueAfter,
-        pullRequestAfter,
-        reviewAfter,
-      });
-    if (data.user === null) {
-      throw new GitHubClientError("GitHub user was not found");
-    }
-    const collection = data.user.contributionsCollection;
-    const connection =
-      kind === "commits"
-        ? collection.commitContributions
-        : kind === "issues"
-          ? collection.issueContributions
-          : kind === "pullRequests"
-            ? collection.pullRequestContributions
-            : collection.pullRequestReviewContributions;
-
+    const connection = await queryFlatContributionPage(
+      client,
+      login,
+      from,
+      to,
+      after,
+      kind,
+    );
     for (const node of connection.nodes) {
       if (node === null) {
         continue;
@@ -397,7 +415,7 @@ async function paginateFlatContributions(
         isPrivate: repository.isPrivate,
         isRestricted: node.isRestricted,
         occurredAt: node.occurredAt,
-        count: kind === "commits" ? (node.commitCount ?? 0) : 1,
+        count: 1,
       });
     }
 
@@ -406,18 +424,120 @@ async function paginateFlatContributions(
     if (hasNextPage && (cursor === null || cursor.length === 0)) {
       throw new GitHubClientError("GitHub GraphQL pagination cursor missing");
     }
-    if (kind === "commits") {
-      commitAfter = cursor;
-    } else if (kind === "issues") {
-      issueAfter = cursor;
-    } else if (kind === "pullRequests") {
-      pullRequestAfter = cursor;
-    } else {
-      reviewAfter = cursor;
+    after = cursor;
+  }
+
+  return sortContributionDays(rows);
+}
+
+async function queryFlatContributionPage(
+  client: GitHubClient,
+  login: string,
+  from: string,
+  to: string,
+  after: string | null,
+  kind: "issues" | "pullRequests" | "reviews",
+): Promise<{
+  pageInfo: PageInfo;
+  nodes: Array<ContributionNode | null>;
+}> {
+  if (kind === "issues") {
+    const data = await client.query<IssueContributionsPageResult>(
+      "IssueContributionsPage",
+      { login, from, to, after },
+    );
+    if (data.user === null) {
+      throw new GitHubClientError("GitHub user was not found");
+    }
+    return data.user.contributionsCollection.issueContributions;
+  }
+  if (kind === "pullRequests") {
+    const data = await client.query<PullRequestContributionsPageResult>(
+      "PullRequestContributionsPage",
+      { login, from, to, after },
+    );
+    if (data.user === null) {
+      throw new GitHubClientError("GitHub user was not found");
+    }
+    return data.user.contributionsCollection.pullRequestContributions;
+  }
+  const data = await client.query<PullRequestReviewContributionsPageResult>(
+    "PullRequestReviewContributionsPage",
+    { login, from, to, after },
+  );
+  if (data.user === null) {
+    throw new GitHubClientError("GitHub user was not found");
+  }
+  return data.user.contributionsCollection.pullRequestReviewContributions;
+}
+
+async function paginateCommitContributions(
+  client: GitHubClient,
+  login: string,
+  from: string,
+  to: string,
+  initialRows: readonly RawContributionDay[],
+  groups: readonly ByRepositoryContribution[],
+): Promise<RawContributionDay[]> {
+  const rows = [...initialRows];
+  const seen = new Set(rows.map(contributionDayKey));
+  const pending = groups
+    .filter((group) => group.contributions.pageInfo.hasNextPage)
+    .sort((left, right) => compareText(left.repository.id, right.repository.id));
+
+  for (const group of pending) {
+    let after = group.contributions.pageInfo.endCursor;
+    let hasNextPage = true;
+    while (hasNextPage) {
+      if (after === null || after.length === 0) {
+        throw new GitHubClientError("GitHub GraphQL pagination cursor missing");
+      }
+      const data = await client.query<CommitContributionsByRepositoryPageResult>(
+        "CommitContributionsByRepositoryPage",
+        { login, from, to, after },
+      );
+      if (data.user === null) {
+        throw new GitHubClientError("GitHub user was not found");
+      }
+      const nextGroup =
+        data.user.contributionsCollection.commitContributionsByRepository.find(
+          (candidate) => candidate.repository.id === group.repository.id,
+        );
+      if (nextGroup === undefined) {
+        throw new GitHubClientError("GitHub GraphQL request failed");
+      }
+      for (const node of nextGroup.contributions.nodes) {
+        if (node === null) {
+          continue;
+        }
+        const row: RawContributionDay = {
+          repositoryId: nextGroup.repository.id,
+          nameWithOwner: nextGroup.repository.nameWithOwner,
+          isPrivate: nextGroup.repository.isPrivate,
+          isRestricted: node.isRestricted,
+          occurredAt: node.occurredAt,
+          count: node.commitCount ?? 0,
+        };
+        const key = contributionDayKey(row);
+        if (seen.has(key)) {
+          continue;
+        }
+        seen.add(key);
+        rows.push(row);
+      }
+      hasNextPage = nextGroup.contributions.pageInfo.hasNextPage;
+      const cursor = nextGroup.contributions.pageInfo.endCursor;
+      if (hasNextPage && (cursor === null || cursor.length === 0)) {
+        throw new GitHubClientError("GitHub GraphQL pagination cursor missing");
+      }
+      if (hasNextPage && cursor === after) {
+        throw new GitHubClientError("GitHub GraphQL pagination cursor missing");
+      }
+      after = cursor;
     }
   }
 
-  return rows;
+  return sortContributionDays(rows);
 }
 
 async function fetchWindow(
@@ -487,7 +607,14 @@ async function fetchWindow(
 
   return {
     commits: commits.needsPage
-      ? await paginateFlatContributions(client, login, from, to, "commits")
+      ? await paginateCommitContributions(
+          client,
+          login,
+          from,
+          to,
+          commits.rows,
+          commits.groups,
+        )
       : commits.rows,
     issues: issues.needsPage
       ? await paginateFlatContributions(client, login, from, to, "issues")

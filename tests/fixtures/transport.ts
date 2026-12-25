@@ -60,7 +60,12 @@ export function createFixtureTransport(
             : "ContributionWindow.2026.json",
         ) as T;
       }
-      if (operation === "ContributionWindowPage") {
+      if (
+        operation === "IssueContributionsPage" ||
+        operation === "PullRequestContributionsPage" ||
+        operation === "PullRequestReviewContributionsPage" ||
+        operation === "CommitContributionsByRepositoryPage"
+      ) {
         throw new GitHubClientError("Unexpected contribution page in default fixtures");
       }
       if (operation === "RepositoryStargazers") {

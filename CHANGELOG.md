@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file by hand. This re
 
 These notes cover the v1 work through Phase 5. They stay under **Unreleased** until a human publishes a release.
 
+### Fixed
+
+- Contribution pagination now uses GitHub's real `ContributionsCollection` schema. Issues, pull requests, and reviews page through their own collection connections. Commit days page through `commitContributionsByRepository.contributions` because `commitContributions` is not a field.
+
 ### Filter features
 
 - Per-card `include` / `exclude` on commits, activity, repositories, community, streaks, achievements, languages, and stargazers. If both keys are set, `include` wins and the loader warns.
