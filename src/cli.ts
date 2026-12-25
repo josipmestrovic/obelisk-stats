@@ -18,7 +18,7 @@ import {
   fetchRawDataset,
   fetchStarEvents,
 } from "./github/fetch.js";
-import { createLogger } from "./privacy/log.js";
+import { createLogger, publicErrorMessage } from "./privacy/log.js";
 import type { Logger } from "./privacy/log.js";
 import {
   privateIdentifiersFromRaw,
@@ -54,24 +54,29 @@ export async function runDataPipeline(
     createHttpTransport(options.token ?? process.env.OBELISK_TOKEN ?? "");
   const client = createGitHubClient(transport);
 
+  let forbidden: string[] = [];
   try {
     const rawWithoutStars = await fetchRawDataset(
       client,
       loaded.config.user,
       asOf,
     );
-    logger.setForbidden(privateIdentifiersFromRaw(rawWithoutStars));
+    forbidden = privateIdentifiersFromRaw(rawWithoutStars);
+    logger.setForbidden(forbidden);
 
     const remainingIds = remainingRepositoryIdsAfterGlobalExclude(
       rawWithoutStars,
       loaded.config,
     );
-    const stars = await fetchStarEvents(client, remainingIds);
+    const stars = await fetchStarEvents(client, remainingIds, asOf);
     const raw = attachStarEvents(rawWithoutStars, stars);
     const excluded = applyExcludeRepos(raw, loaded.config);
 
     const languageNames = new Set<string>();
     for (const repository of excluded.slices.languages.repositories) {
+      if (!loaded.config.includePrivate && repository.isPrivate) {
+        continue;
+      }
       for (const language of repository.languages) {
         languageNames.add(language.name);
       }
@@ -131,8 +136,9 @@ export async function runDataPipeline(
     }
     const rawMessage =
       error instanceof Error ? error.message : "Obelisk data pipeline failed";
-    logger.error(rawMessage);
-    throw error;
+    const safeMessage = publicErrorMessage(rawMessage, forbidden);
+    logger.error(safeMessage);
+    throw new Error(safeMessage);
   }
 }
 
@@ -145,6 +151,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     const asOf = asOfFlag >= 0 ? argv[asOfFlag + 1] : undefined;
     if (configPath === undefined) {
       throw new Error("Missing config path");
+    }
+    if (asOfFlag >= 0 && (asOf === undefined || asOf.startsWith("--"))) {
+      throw new Error("Missing --as-of value");
     }
     const logger = createLogger();
     const dataset = await runDataPipeline({
@@ -160,5 +169,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
 
 const invokedDirectly = process.argv[1]?.includes("cli.") === true;
 if (invokedDirectly) {
-  void main();
+  void main().catch((error: unknown) => {
+    const message =
+      error instanceof Error ? error.message : "Obelisk data pipeline failed";
+    process.stderr.write(`${message}\n`);
+    process.exitCode = 1;
+  });
 }

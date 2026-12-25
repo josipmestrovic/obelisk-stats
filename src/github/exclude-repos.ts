@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { NormalizedConfig, PluginId } from "../config/types.js";
 import { PLUGIN_IDS } from "../config/types.js";
 import type {
@@ -44,7 +45,7 @@ export function matchExcludeRepos(
   const matchedKeys = new Set<string>();
 
   const sorted = [...repositories].sort((left, right) =>
-    left.nameWithOwner.localeCompare(right.nameWithOwner),
+    compareText(left.nameWithOwner, right.nameWithOwner),
   );
 
   for (const repository of sorted) {
@@ -73,7 +74,7 @@ export function matchExcludeRepos(
     }
   }
 
-  matchedPublic.sort((left, right) => left.localeCompare(right));
+  matchedPublic.sort(compareText);
 
   return {
     remaining,

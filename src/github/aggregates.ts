@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import { zonedDay } from "../time/clock.js";
 import type {
   AggregatedRepository,
@@ -10,7 +11,7 @@ import type {
 
 function sortedRecord(input: Record<string, number>): Record<string, number> {
   const output: Record<string, number> = {};
-  for (const key of Object.keys(input).sort((left, right) => left.localeCompare(right))) {
+  for (const key of Object.keys(input).sort(compareText)) {
     const value = input[key];
     if (value !== undefined) {
       output[key] = value;
@@ -34,7 +35,7 @@ function visibleRepositories(
   const visible = includePrivate
     ? [...repositories]
     : repositories.filter((repository) => !repository.isPrivate);
-  visible.sort((left, right) => left.nameWithOwner.localeCompare(right.nameWithOwner));
+  visible.sort((left, right) => compareText(left.nameWithOwner, right.nameWithOwner));
   return visible;
 }
 
@@ -87,7 +88,7 @@ export function buildPluginAggregates(
     description: repository.description,
     url: repository.url,
     owner: repository.owner,
-    topics: [...repository.topics].sort((left, right) => left.localeCompare(right)),
+    topics: [...repository.topics].sort(compareText),
     stargazerCount: repository.stargazerCount,
     forkCount: repository.forkCount,
     languages: languageMap(repository),
@@ -130,7 +131,7 @@ export function buildPluginAggregates(
   const reviewsTotal = applyRows(slice.reviews, "reviews");
 
   const calendar = [...days.values()].sort((left, right) =>
-    left.date.localeCompare(right.date),
+    compareText(left.date, right.date),
   );
 
   let contributedTo = 0;
@@ -165,11 +166,11 @@ export function buildPluginAggregates(
       repositoryId: event.repositoryId,
     }))
     .sort((left, right) => {
-      const byTime = left.starredAt.localeCompare(right.starredAt);
+      const byTime = compareText(left.starredAt, right.starredAt);
       if (byTime !== 0) {
         return byTime;
       }
-      return left.repositoryId.localeCompare(right.repositoryId);
+      return compareText(left.repositoryId, right.repositoryId);
     });
 
   const languageRecord = sortedRecord(languages);
@@ -199,7 +200,7 @@ export function longestStreak(calendar: readonly CalendarDay[]): number {
   const active = calendar
     .filter((day) => day.count > 0)
     .map((day) => day.date)
-    .sort((left, right) => left.localeCompare(right));
+    .sort(compareText);
   if (active.length === 0) {
     return 0;
   }

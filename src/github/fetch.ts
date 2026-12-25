@@ -1,3 +1,4 @@
+import { compareText } from "../compare.js";
 import type { GitHubClient } from "./client.js";
 import { GitHubClientError } from "./client.js";
 import type {
@@ -111,14 +112,14 @@ function mapRepository(
       languages.push({ name: edge.node.name, size: edge.size });
     }
   }
-  languages.sort((left, right) => left.name.localeCompare(right.name));
+  languages.sort((left, right) => compareText(left.name, right.name));
   const topics: string[] = [];
   for (const topicNode of node.repositoryTopics.nodes) {
     if (topicNode?.topic?.name !== undefined) {
       topics.push(topicNode.topic.name);
     }
   }
-  topics.sort((left, right) => left.localeCompare(right));
+  topics.sort(compareText);
   return {
     id: node.id,
     name: node.name,
@@ -169,7 +170,16 @@ async function paginateRepositories(
     }
     for (const node of connection.nodes) {
       if (node !== null) {
-        repositories.push(mapRepository(node, owned));
+        const mapped = mapRepository(node, owned);
+        if (node.languages.pageInfo.hasNextPage) {
+          mapped.languages = await fetchRemainingLanguages(
+            client,
+            node.id,
+            mapped.languages,
+            node.languages.pageInfo.endCursor,
+          );
+        }
+        repositories.push(mapped);
       }
     }
     hasNextPage = connection.pageInfo.hasNextPage;
@@ -198,8 +208,50 @@ function mergeRepositories(
     }
   }
   return [...byId.values()].sort((left, right) =>
-    left.nameWithOwner.localeCompare(right.nameWithOwner),
+    compareText(left.nameWithOwner, right.nameWithOwner),
   );
+}
+
+interface LanguageQueryResult {
+  node: {
+    id: string;
+    languages: {
+      pageInfo: PageInfo;
+      edges: Array<{ size: number; node: { name: string } } | null>;
+    };
+  } | null;
+}
+
+async function fetchRemainingLanguages(
+  client: GitHubClient,
+  repositoryId: string,
+  initial: RawLanguageSize[],
+  startAfter: string | null,
+): Promise<RawLanguageSize[]> {
+  const languages = [...initial];
+  let after = startAfter;
+  let hasNextPage = true;
+  while (hasNextPage) {
+    if (after === null || after.length === 0) {
+      throw new GitHubClientError("GitHub GraphQL pagination cursor missing");
+    }
+    const data: LanguageQueryResult = await client.query<LanguageQueryResult>(
+      "RepositoryLanguages",
+      { id: repositoryId, after },
+    );
+    if (data.node === null) {
+      throw new GitHubClientError("GitHub GraphQL request failed");
+    }
+    for (const edge of data.node.languages.edges) {
+      if (edge !== null) {
+        languages.push({ name: edge.node.name, size: edge.size });
+      }
+    }
+    hasNextPage = data.node.languages.pageInfo.hasNextPage;
+    after = data.node.languages.pageInfo.endCursor;
+  }
+  languages.sort((left, right) => compareText(left.name, right.name));
+  return languages;
 }
 
 function assertRepositoryCap(
@@ -553,19 +605,25 @@ export async function fetchRawDataset(
 export async function fetchStarEvents(
   client: GitHubClient,
   repositoryIds: readonly string[],
+  asOf: Date,
 ): Promise<RawStarEvent[]> {
   const stars: RawStarEvent[] = [];
-  const sortedIds = [...repositoryIds].sort((left, right) => left.localeCompare(right));
+  const asOfMs = asOf.getTime();
+  const sortedIds = [...repositoryIds].sort(compareText);
   for (const repositoryId of sortedIds) {
     const events = await fetchStargazers(client, repositoryId);
-    stars.push(...events);
+    for (const event of events) {
+      if (new Date(event.starredAt).getTime() <= asOfMs) {
+        stars.push(event);
+      }
+    }
   }
   stars.sort((left, right) => {
-    const byTime = left.starredAt.localeCompare(right.starredAt);
+    const byTime = compareText(left.starredAt, right.starredAt);
     if (byTime !== 0) {
       return byTime;
     }
-    return left.repositoryId.localeCompare(right.repositoryId);
+    return compareText(left.repositoryId, right.repositoryId);
   });
   return stars;
 }
@@ -574,8 +632,16 @@ export function attachStarEvents(
   dataset: RawDataset,
   stars: readonly RawStarEvent[],
 ): RawDataset {
+  const counts = new Map<string, number>();
+  for (const event of stars) {
+    counts.set(event.repositoryId, (counts.get(event.repositoryId) ?? 0) + 1);
+  }
   return {
     ...dataset,
+    repositories: dataset.repositories.map((repository) => ({
+      ...repository,
+      stargazerCount: counts.get(repository.id) ?? 0,
+    })),
     stars: [...stars],
   };
 }

@@ -21,7 +21,11 @@ async function loadRaw() {
   const raw = await fetchRawDataset(client, "fixture-user", asOf);
   const loaded = loadConfigFromUnknown(BASE_CONFIG);
   const ids = remainingRepositoryIdsAfterGlobalExclude(raw, loaded.config);
-  const stars = await fetchStarEvents(client, ids);
+  const stars = await fetchStarEvents(
+    client,
+    ids,
+    new Date("2026-06-15T12:00:00.000Z"),
+  );
   return { raw: attachStarEvents(raw, stars), asOf };
 }
 
