@@ -15,7 +15,7 @@ See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example. Th
 | `columns` | `2` | Combined profile layout, `1` or `2` |
 | `exclude_repos` | `[]` | Global repository exclusions |
 | `output.branch` | `metrics` | Output branch used by the Action commit step and snippet URLs |
-| `output.dir` | `.` | Output directory on the output branch. The Action requires a relative path that stays inside the workspace |
+| `output.dir` | `.` | Output directory on the output branch. The Action requires a relative path that stays inside the workspace. The commit step also requires a real directory with no symbolic-link components |
 | `output.commit_message` | `Update Obelisk stats` | Commit message. Must not contain repository names from the dataset |
 | `plugins` | `{}` | Plugin objects keyed by plugin id |
 

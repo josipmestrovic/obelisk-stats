@@ -49,7 +49,7 @@ No output contains a private repository name.
 
 ## Commit
 
-The generate step writes files to a staging directory. `output.dir` must be a relative path that stays inside the workspace. The commit step runs only when `dry_run` is false. It checks out `output.branch` from the remote when that branch exists, compares generated SVG bytes with the files already on that branch, and commits when those SVG bytes changed or when stale generated files need removal. `snippet.md` is copied with the SVGs.
+The generate step writes files to a staging directory. `output.dir` must be a relative path that stays inside the workspace. Generate and dry-run confine that path. After checking out `output.branch`, the commit step re-resolves `output.dir` and rejects symbolic-link components. The commit step runs only when `dry_run` is false. It looks up the exact remote `output.branch`, compares generated SVG bytes with the files already on that branch, and commits when those SVG bytes changed, when a generated path is still a symlink, or when tracked stale generated files need removal. Destination file symlinks are replaced with regular files before copy. `snippet.md` is copied with the SVGs.
 
 The commit step requires a commit token before it reports publication. A missing token fails with `Missing commit token`.
 

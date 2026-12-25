@@ -1,6 +1,11 @@
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, unlinkSync } from "node:fs";
+import { realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import {
+  relativePathInsideWorkspace,
+  resolveWorkspaceOutputDir,
+} from "./paths.js";
 import {
   readGeneratedSvgMap,
   removeStaleGeneratedFiles,
@@ -114,7 +119,7 @@ async function remoteBranchExists(
   token: string | undefined,
 ): Promise<boolean> {
   const listed = await runner.run(
-    ["ls-remote", "--exit-code", "--heads", "origin", branch],
+    ["ls-remote", "--exit-code", "--heads", "origin", `refs/heads/${branch}`],
     tokenEnv(token),
   );
   if (listed.code === 0) {
@@ -158,8 +163,31 @@ function copyGeneratedFiles(
     if (!existsSync(from)) {
       throw new Error("Generated output is missing");
     }
+    try {
+      if (lstatSync(to).isSymbolicLink()) {
+        unlinkSync(to);
+      }
+    } catch {
+      // Destination is absent; copyFileSync will create a regular file.
+    }
     copyFileSync(from, to);
   }
+}
+
+function generatedPathIsSymlink(
+  outputDir: string,
+  files: readonly string[],
+): boolean {
+  for (const name of files) {
+    try {
+      if (lstatSync(join(outputDir, name)).isSymbolicLink()) {
+        return true;
+      }
+    } catch {
+      // Missing generated files are handled by the byte comparison.
+    }
+  }
+  return false;
 }
 
 function relativeOutputPath(
@@ -167,9 +195,10 @@ function relativeOutputPath(
   outputDir: string,
   name: string,
 ): string {
+  const workspaceRoot = realpathSync(resolve(workspace));
   const absolute = join(outputDir, name);
-  const rel = relative(workspace, absolute);
-  if (rel.startsWith("..") || rel.length === 0) {
+  const rel = relative(workspaceRoot, absolute);
+  if (rel.startsWith("..") || rel.length === 0 || isAbsolute(rel)) {
     throw new Error("Output directory must stay inside the workspace");
   }
   return rel;
@@ -183,12 +212,22 @@ export async function commitGeneratedFiles(
   }
 
   await checkoutOutputBranch(options.runner, options.branch, options.githubToken);
+  const storedRelative = relativePathInsideWorkspace(
+    options.workspace,
+    options.outputDir,
+  );
+  const outputDir = resolveWorkspaceOutputDir(
+    options.workspace,
+    storedRelative.length === 0 ? "." : storedRelative,
+  );
 
   const svgNames = svgFileNames(options.files);
   const stagedSvgs = readGeneratedSvgMap(options.stagingDir, svgNames);
-  const stale = staleGeneratedFiles(options.outputDir, options.files);
+  const stale = staleGeneratedFiles(outputDir, options.files);
   const changed =
-    svgBytesChanged(options.outputDir, stagedSvgs) || stale.length > 0;
+    svgBytesChanged(outputDir, stagedSvgs) ||
+    stale.length > 0 ||
+    generatedPathIsSymlink(outputDir, options.files);
   if (!changed) {
     return { changed: false, committed: false };
   }
@@ -200,14 +239,26 @@ export async function commitGeneratedFiles(
     throw new Error("Missing commit token");
   }
 
-  copyGeneratedFiles(options.stagingDir, options.outputDir, options.files);
-  const removed = removeStaleGeneratedFiles(options.outputDir, options.files);
+  copyGeneratedFiles(options.stagingDir, outputDir, options.files);
+  const removed = removeStaleGeneratedFiles(outputDir, options.files);
   await ensureIdentity(options.runner);
 
-  const relativeFiles = [...options.files, ...removed].map((name) =>
-    relativeOutputPath(options.workspace, options.outputDir, name),
+  const relativeFiles = options.files.map((name) =>
+    relativeOutputPath(options.workspace, outputDir, name),
   );
   await requireOk(options.runner, ["add", "--", ...relativeFiles]);
+  for (const name of removed) {
+    const rel = relativeOutputPath(options.workspace, outputDir, name);
+    const tracked = await options.runner.run([
+      "ls-files",
+      "--error-unmatch",
+      "--",
+      rel,
+    ]);
+    if (tracked.code === 0) {
+      await requireOk(options.runner, ["add", "--", rel]);
+    }
+  }
   await requireOk(options.runner, [
     "commit",
     "-m",

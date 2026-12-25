@@ -34,7 +34,7 @@ Public excluded repository names may be listed. Config files may contain private
 
 Dry-run reports, Action outputs, and commit messages follow the same rule. Action outputs expose exclusion counts and hidden plugin item ids only.
 
-The commit message is `output.commit_message`, or `Update Obelisk stats`. The Action generate step rejects a commit message that contains a private identifier or a public repository name from the dataset. Private identifiers match as substrings. Public `owner/name` values match as substrings. Bare public names match as whole tokens.
+The commit message is `output.commit_message`, or `Update Obelisk stats`. The Action generate step rejects a commit message that contains a private identifier or a public repository name from the dataset. Private identifiers match as substrings. Public `owner/name` values match as substrings. Bare public names match as whole tokens. A period is a token boundary unless the repository name itself contains a dot, so a bare name does not match inside a dotted filename.
 
 ## Logging
 

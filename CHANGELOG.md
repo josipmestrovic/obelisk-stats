@@ -21,6 +21,8 @@ These notes cover the v1 work through Phase 5. They stay under **Unreleased** un
 - Phase 3 review fixes: locale-independent sorts, layout, and empty-state cards.
 - Phase 4 CLI and Action: full CLI flags, composite Action build/run/commit steps, privacy-safe dry-run report, generated file writes, and sentinel tests for logs, dry-run, outputs, and commit messages.
 - Phase 4 review fixes: output-branch fetch/checkout, commit-message matching, snippet output paths, workspace confinement, stale SVG cleanup, and required commit token.
+- Phase 4 follow-up review fixes: exact remote branch lookup, symlink-safe output directories, period boundaries in commit messages, and tracked-only stale file staging.
+- Phase 4 path review fixes: re-check output directories after switching to the output branch, keep commit paths stable when the workspace path is a symlink, and avoid matching repository names inside dotted filenames.
 - Phase 5 documentation: final README, config/privacy/CLI/Action/plugin docs, migration notes, profile-repo PR plan, and manual release instructions.
 
 ### Documentation
