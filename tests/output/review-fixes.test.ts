@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -363,6 +363,99 @@ test("untracked stale generated files are deleted without git add", async () => 
     log.some((args) => args[0] === "add" && args.includes("out/profile.dark.svg")),
     false,
   );
+});
+
+test("commit keeps a configured output directory that is an in-workspace symlink", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-inws-dirlink-"));
+  const stagingDir = join(workspace, "staging");
+  mkdirSync(join(workspace, "assets"));
+  symlinkSync(join(workspace, "assets"), join(workspace, "out"));
+  const generated = await generateObelisk({
+    configPath: writeTempConfig(BASE_CONFIG),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(generated.rendered);
+  writeOutputs(stagingDir, generated.rendered);
+  const log: string[][] = [];
+  const result = await commitGeneratedFiles({
+    runner: runnerWith((args) => {
+      if (args[0] === "config") {
+        return { code: 0, stdout: "set\n" };
+      }
+      if (args[0] === "ls-remote") {
+        return { code: 2 };
+      }
+      return { code: 0 };
+    }, log),
+    dryRun: false,
+    stagingDir,
+    outputDir: join(workspace, "out"),
+    files: [...Object.keys(generated.rendered.files), "snippet.md"],
+    branch: "metrics",
+    commitMessage: "Update Obelisk stats",
+    githubToken: "ghp_fake_commit_token",
+    workspace,
+    requirePush: true,
+  });
+  assert.equal(result.committed, true);
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("out/profile.light.svg")),
+    true,
+  );
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("assets/profile.light.svg")),
+    false,
+  );
+});
+
+test("commit stages a generated filename instead of its in-workspace symlink target", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-inws-filelink-"));
+  const stagingDir = join(workspace, "staging");
+  const outputDir = join(workspace, "out");
+  mkdirSync(outputDir);
+  writeFileSync(join(workspace, "README.md"), "keep me\n", "utf8");
+  symlinkSync(join(workspace, "README.md"), join(outputDir, "profile.light.svg"));
+  const generated = await generateObelisk({
+    configPath: writeTempConfig(BASE_CONFIG),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(generated.rendered);
+  writeOutputs(stagingDir, generated.rendered);
+  const log: string[][] = [];
+  const result = await commitGeneratedFiles({
+    runner: runnerWith((args) => {
+      if (args[0] === "config") {
+        return { code: 0, stdout: "set\n" };
+      }
+      if (args[0] === "ls-remote") {
+        return { code: 2 };
+      }
+      return { code: 0 };
+    }, log),
+    dryRun: false,
+    stagingDir,
+    outputDir,
+    files: [...Object.keys(generated.rendered.files), "snippet.md"],
+    branch: "metrics",
+    commitMessage: "Update Obelisk stats",
+    githubToken: "ghp_fake_commit_token",
+    workspace,
+    requirePush: true,
+  });
+  assert.equal(result.committed, true);
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("out/profile.light.svg")),
+    true,
+  );
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("README.md")),
+    false,
+  );
+  assert.equal(readFileSync(join(workspace, "README.md"), "utf8"), "keep me\n");
 });
 
 test("commit succeeds when outputDir is spelled through a symlinked workspace", async () => {

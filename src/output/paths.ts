@@ -1,5 +1,5 @@
 import { existsSync, realpathSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
 
 function isInside(root: string, candidate: string): boolean {
   const rel = relative(root, candidate);
@@ -18,14 +18,52 @@ function nearestExisting(path: string): string {
   return current;
 }
 
-export function canonicalizePath(path: string): string {
-  const resolved = resolve(path);
-  const existing = nearestExisting(resolved);
-  const realExisting = realpathSync(existing);
-  if (existing === resolved) {
-    return realExisting;
+function relativeIfInside(root: string, candidate: string): string | undefined {
+  const rel = relative(root, candidate);
+  if (isInside(root, candidate)) {
+    return rel;
   }
-  return resolve(realExisting, relative(existing, resolved));
+  return undefined;
+}
+
+export function relativePathInsideWorkspace(
+  workspace: string,
+  target: string,
+): string {
+  const spelledRoot = resolve(workspace);
+  const realRoot = realpathSync(spelledRoot);
+  const resolvedTarget = resolve(target);
+
+  const spelledRelative = relativeIfInside(spelledRoot, resolvedTarget);
+  if (spelledRelative !== undefined) {
+    return spelledRelative;
+  }
+  const realRelative = relativeIfInside(realRoot, resolvedTarget);
+  if (realRelative !== undefined) {
+    return realRelative;
+  }
+
+  let current = resolvedTarget;
+  const suffix: string[] = [];
+  while (true) {
+    const parent = dirname(current);
+    if (parent === current) {
+      break;
+    }
+    suffix.unshift(basename(current));
+    if (existsSync(parent)) {
+      const realParent = realpathSync(parent);
+      if (realParent === realRoot || isInside(realRoot, realParent)) {
+        const parentRelative = relative(realRoot, realParent);
+        return parentRelative.length === 0
+          ? suffix.join("/")
+          : [parentRelative, ...suffix].join("/");
+      }
+    }
+    current = parent;
+  }
+
+  throw new Error("Output directory must stay inside the workspace");
 }
 
 export function resolveWorkspaceOutputDir(

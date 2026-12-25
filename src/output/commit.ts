@@ -1,8 +1,11 @@
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, unlinkSync } from "node:fs";
 import { realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { canonicalizePath, resolveWorkspaceOutputDir } from "./paths.js";
+import {
+  relativePathInsideWorkspace,
+  resolveWorkspaceOutputDir,
+} from "./paths.js";
 import {
   readGeneratedSvgMap,
   removeStaleGeneratedFiles,
@@ -160,6 +163,13 @@ function copyGeneratedFiles(
     if (!existsSync(from)) {
       throw new Error("Generated output is missing");
     }
+    try {
+      if (lstatSync(to).isSymbolicLink()) {
+        unlinkSync(to);
+      }
+    } catch {
+      // Destination is absent; copyFileSync will create a regular file.
+    }
     copyFileSync(from, to);
   }
 }
@@ -170,7 +180,7 @@ function relativeOutputPath(
   name: string,
 ): string {
   const workspaceRoot = realpathSync(resolve(workspace));
-  const absolute = canonicalizePath(join(outputDir, name));
+  const absolute = join(outputDir, name);
   const rel = relative(workspaceRoot, absolute);
   if (rel.startsWith("..") || rel.length === 0 || isAbsolute(rel)) {
     throw new Error("Output directory must stay inside the workspace");
@@ -186,14 +196,10 @@ export async function commitGeneratedFiles(
   }
 
   await checkoutOutputBranch(options.runner, options.branch, options.githubToken);
-  const workspaceRoot = realpathSync(resolve(options.workspace));
-  const storedRelative = relative(
-    workspaceRoot,
-    canonicalizePath(options.outputDir),
+  const storedRelative = relativePathInsideWorkspace(
+    options.workspace,
+    options.outputDir,
   );
-  if (storedRelative.startsWith("..") || isAbsolute(storedRelative)) {
-    throw new Error("Output directory must stay inside the workspace");
-  }
   const outputDir = resolveWorkspaceOutputDir(
     options.workspace,
     storedRelative.length === 0 ? "." : storedRelative,
