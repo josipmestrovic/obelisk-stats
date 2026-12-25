@@ -21,4 +21,11 @@ jobs:
       - run: npm test
       - run: npm run lint
       - name: Schema self-check
-        run: node -e "const schema = JSON.parse(require('fs').readFileSync('schema/obelisk.schema.json','utf8')); if (!schema.$id) { throw new Error('schema $id missing'); }"
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync } from "node:fs";
+          const schema = JSON.parse(readFileSync("schema/obelisk.schema.json", "utf8"));
+          if (typeof schema["$id"] !== "string" || schema["$id"].length === 0) {
+            throw new Error("schema $id missing");
+          }
+          EOF
