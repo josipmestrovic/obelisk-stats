@@ -29,6 +29,8 @@ A private name listed in `exclude_repos` is not written to logs, even as “excl
 
 Public excluded repository names may be listed. Config files may contain private names because the user wrote them. Runtime output still must not echo a name that matches a private repository or that matches nothing.
 
+Dry-run reports, Action outputs, and commit messages follow the same rule. Action outputs expose exclusion counts and hidden plugin item ids only.
+
 ## Logging
 
 All runtime log lines go through `src/privacy/log.ts`. The logger scans each line for private identifiers collected from the fetched dataset and replaces any match before the line is stored or written.

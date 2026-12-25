@@ -4,6 +4,10 @@ inputs:
   token:
     description: Read-only GitHub token used as OBELISK_TOKEN for data access.
     required: true
+  github_token:
+    description: Commit token used only in the commit step. Defaults to the workflow GITHUB_TOKEN.
+    required: false
+    default: ${{ github.token }}
   config:
     description: Path to the Obelisk config file.
     required: false
@@ -16,6 +20,26 @@ inputs:
     description: Install, compile, and run from the checked-out action tree.
     required: false
     default: "true"
+  as_of:
+    description: Optional ISO-8601 instant used to freeze contribution windows.
+    required: false
+    default: ""
+outputs:
+  changed:
+    description: Whether generated SVG bytes changed.
+    value: ${{ steps.commit.outputs.changed || steps.generate.outputs.changed }}
+  files:
+    description: Generated public filenames.
+    value: ${{ steps.generate.outputs.files }}
+  excluded_public_repos:
+    description: Count of matched public excluded repositories.
+    value: ${{ steps.generate.outputs.excluded_public_repos }}
+  excluded_private_repos:
+    description: Count of matched private excluded repositories.
+    value: ${{ steps.generate.outputs.excluded_private_repos }}
+  filtered_items:
+    description: Hidden plugin ids and item ids.
+    value: ${{ steps.generate.outputs.filtered_items }}
 runs:
   using: composite
   steps:
@@ -35,11 +59,24 @@ runs:
           echo "dist/action.js is missing. Set build_from_source to true; this repository does not commit compiled output."
           exit 1
         fi
-    - name: Run Obelisk action stub
+    - name: Generate Obelisk outputs
+      id: generate
       shell: bash
-      working-directory: ${{ github.action_path }}
+      working-directory: ${{ github.workspace }}
       env:
         OBELISK_TOKEN: ${{ inputs.token }}
         OBELISK_CONFIG: ${{ inputs.config }}
         OBELISK_DRY_RUN: ${{ inputs.dry_run }}
-      run: node dist/action.js
+        OBELISK_AS_OF: ${{ inputs.as_of }}
+      run: node "${{ github.action_path }}/dist/action.js"
+    - name: Commit generated files
+      id: commit
+      if: inputs.dry_run != 'true'
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        OBELISK_CONFIG: ${{ inputs.config }}
+        OBELISK_COMMIT_STEP: "true"
+        OBELISK_DRY_RUN: ${{ inputs.dry_run }}
+      run: node "${{ github.action_path }}/dist/action.js"

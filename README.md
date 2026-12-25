@@ -30,6 +30,21 @@ A combined `profile.light.svg` / `profile.dark.svg` stacks the plugin cards. The
 
 Obelisk is an independent MIT project. It is not affiliated with GitHub.
 
+## Usage
+
+CLI:
+
+```bash
+npm ci
+npm run build
+OBELISK_TOKEN=... node dist/cli.js --config .github/obelisk.yml --out ./out
+node dist/cli.js --dry-run
+```
+
+Action: see [`docs/action.md`](docs/action.md). The data token is `OBELISK_TOKEN`. The commit step uses `GITHUB_TOKEN` with `permissions.contents: write`. `build_from_source` defaults to `true`.
+
+CLI reference: [`docs/cli.md`](docs/cli.md).
+
 ## Development
 
 Requires Node 20.
