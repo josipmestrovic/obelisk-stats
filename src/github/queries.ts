@@ -213,35 +213,16 @@ query ContributionWindow($login: String!, $from: DateTime!, $to: DateTime!) {
 }
 `;
 
-export const CONTRIBUTION_WINDOW_PAGE = `
-query ContributionWindowPage(
+export const ISSUE_CONTRIBUTIONS_PAGE = `
+query IssueContributionsPage(
   $login: String!
   $from: DateTime!
   $to: DateTime!
-  $commitAfter: String
-  $issueAfter: String
-  $pullRequestAfter: String
-  $reviewAfter: String
+  $after: String
 ) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
-      commitContributions(first: 100, after: $commitAfter) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        nodes {
-          occurredAt
-          commitCount
-          isRestricted
-          repository {
-            id
-            nameWithOwner
-            isPrivate
-          }
-        }
-      }
-      issueContributions(first: 100, after: $issueAfter) {
+      issueContributions(first: 100, after: $after) {
         pageInfo {
           hasNextPage
           endCursor
@@ -258,7 +239,21 @@ query ContributionWindowPage(
           }
         }
       }
-      pullRequestContributions(first: 100, after: $pullRequestAfter) {
+    }
+  }
+}
+`;
+
+export const PULL_REQUEST_CONTRIBUTIONS_PAGE = `
+query PullRequestContributionsPage(
+  $login: String!
+  $from: DateTime!
+  $to: DateTime!
+  $after: String
+) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      pullRequestContributions(first: 100, after: $after) {
         pageInfo {
           hasNextPage
           endCursor
@@ -275,7 +270,21 @@ query ContributionWindowPage(
           }
         }
       }
-      pullRequestReviewContributions(first: 100, after: $reviewAfter) {
+    }
+  }
+}
+`;
+
+export const PULL_REQUEST_REVIEW_CONTRIBUTIONS_PAGE = `
+query PullRequestReviewContributionsPage(
+  $login: String!
+  $from: DateTime!
+  $to: DateTime!
+  $after: String
+) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      pullRequestReviewContributions(first: 100, after: $after) {
         pageInfo {
           hasNextPage
           endCursor
@@ -287,6 +296,38 @@ query ContributionWindowPage(
             id
             nameWithOwner
             isPrivate
+          }
+        }
+      }
+    }
+  }
+}
+`;
+
+export const COMMIT_CONTRIBUTIONS_BY_REPOSITORY_PAGE = `
+query CommitContributionsByRepositoryPage(
+  $login: String!
+  $from: DateTime!
+  $to: DateTime!
+  $after: String
+) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository {
+          id
+          nameWithOwner
+          isPrivate
+        }
+        contributions(first: 100, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          nodes {
+            occurredAt
+            commitCount
+            isRestricted
           }
         }
       }
@@ -341,7 +382,10 @@ export const GRAPHQL_OPERATIONS = {
   OwnedRepositories: OWNED_REPOSITORIES,
   ContributedRepositories: CONTRIBUTED_REPOSITORIES,
   ContributionWindow: CONTRIBUTION_WINDOW,
-  ContributionWindowPage: CONTRIBUTION_WINDOW_PAGE,
+  IssueContributionsPage: ISSUE_CONTRIBUTIONS_PAGE,
+  PullRequestContributionsPage: PULL_REQUEST_CONTRIBUTIONS_PAGE,
+  PullRequestReviewContributionsPage: PULL_REQUEST_REVIEW_CONTRIBUTIONS_PAGE,
+  CommitContributionsByRepositoryPage: COMMIT_CONTRIBUTIONS_BY_REPOSITORY_PAGE,
   RepositoryStargazers: REPOSITORY_STARGAZERS,
   RepositoryLanguages: REPOSITORY_LANGUAGES,
 } as const;

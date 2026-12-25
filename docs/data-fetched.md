@@ -74,23 +74,50 @@ Variables: `$login`, `$from`, `$to`
 
 If a window reports more contributing repositories than the API returns, the run fails with a public error that does not name repositories.
 
-## `ContributionWindowPage`
+## `IssueContributionsPage`
 
-Variables: `$login`, `$from`, `$to`, `$commitAfter`, `$issueAfter`, `$pullRequestAfter`, `$reviewAfter`
+Variables: `$login`, `$from`, `$to`, `$after`
 
-Used only when a by-repository contribution connection reports another page. Pagination then walks the matching collection connection and groups nodes by repository id.
+Used only when an `issueContributionsByRepository` connection reports another page. Pagination then walks `issueContributions` and groups nodes by repository id.
 
-- `commitContributions(first: 100, after: $commitAfter).pageInfo.hasNextPage`
-- `commitContributions.pageInfo.endCursor`
-- `commitContributions.nodes.occurredAt`
-- `commitContributions.nodes.commitCount`
-- `commitContributions.nodes.isRestricted`
-- `commitContributions.nodes.repository.id`
-- `commitContributions.nodes.repository.nameWithOwner`
-- `commitContributions.nodes.repository.isPrivate`
-- `issueContributions(first: 100, after: $issueAfter)` with the same page fields, plus `nodes.issue.repository.id`, `nameWithOwner`, and `isPrivate`
-- `pullRequestContributions(first: 100, after: $pullRequestAfter)` with the same page fields, plus `nodes.pullRequest.repository.id`, `nameWithOwner`, and `isPrivate`
-- `pullRequestReviewContributions(first: 100, after: $reviewAfter)` with the same page fields, plus `nodes.repository.id`, `nameWithOwner`, and `isPrivate`
+- `issueContributions(first: 100, after: $after).pageInfo.hasNextPage`
+- `issueContributions.pageInfo.endCursor`
+- `issueContributions.nodes.occurredAt`
+- `issueContributions.nodes.isRestricted`
+- `issueContributions.nodes.issue.repository.id`
+- `issueContributions.nodes.issue.repository.nameWithOwner`
+- `issueContributions.nodes.issue.repository.isPrivate`
+
+## `PullRequestContributionsPage`
+
+Variables: `$login`, `$from`, `$to`, `$after`
+
+Used only when a `pullRequestContributionsByRepository` connection reports another page.
+
+- `pullRequestContributions(first: 100, after: $after)` with the same page fields, plus `nodes.pullRequest.repository.id`, `nameWithOwner`, and `isPrivate`
+
+## `PullRequestReviewContributionsPage`
+
+Variables: `$login`, `$from`, `$to`, `$after`
+
+Used only when a `pullRequestReviewContributionsByRepository` connection reports another page.
+
+- `pullRequestReviewContributions(first: 100, after: $after)` with the same page fields, plus `nodes.repository.id`, `nameWithOwner`, and `isPrivate`
+
+## `CommitContributionsByRepositoryPage`
+
+Variables: `$login`, `$from`, `$to`, `$after`
+
+Used only when a `commitContributionsByRepository` group reports another page of commit days. GitHub has no collection-level `commitContributions` connection, so remaining days are read from `commitContributionsByRepository.contributions(first: 100, after: $after)` in the same `[from, to]` window. Follow-up pages keep only the overflowing repository, deduplicate by repository id and `occurredAt`, and sort by `occurredAt` then repository id.
+
+- `commitContributionsByRepository(maxRepositories: 100).repository.id`
+- `commitContributionsByRepository.repository.nameWithOwner`
+- `commitContributionsByRepository.repository.isPrivate`
+- `commitContributionsByRepository.contributions(first: 100, after: $after).pageInfo.hasNextPage`
+- `commitContributionsByRepository.contributions.pageInfo.endCursor`
+- `commitContributionsByRepository.contributions.nodes.occurredAt`
+- `commitContributionsByRepository.contributions.nodes.commitCount`
+- `commitContributionsByRepository.contributions.nodes.isRestricted`
 
 ## `RepositoryLanguages`
 
