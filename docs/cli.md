@@ -12,8 +12,10 @@ From a checkout:
 ```bash
 npm ci
 npm run build
-node dist/cli.js --config .github/obelisk.yml --out ./out
+OBELISK_TOKEN=... node dist/cli.js --config .github/obelisk.yml --out ./out
 ```
+
+The package does not install a global `obelisk` binary. Use `node dist/cli.js` after `npm run build`.
 
 ## Flags
 
@@ -27,7 +29,9 @@ node dist/cli.js --config .github/obelisk.yml --out ./out
 | `--token` | `OBELISK_TOKEN` | Read-only data token |
 | `--help` | | Show usage |
 
-Token values are never logged.
+`--token` and `OBELISK_TOKEN` are equivalent. `--token` wins when both are set. Token values are never logged.
+
+A missing token fails the run with `Missing GitHub token`.
 
 ## Dry-run
 
@@ -35,13 +39,21 @@ Token values are never logged.
 
 The report lists:
 
+- `as_of`, `timezone`, and `include_private`
 - public excluded repository names
 - `matched_private` and `unmatched` counts
 - shown and hidden plugin item ids
 - languages display mode, group labels, and public language labels
+- calendar `style`
 
 Private excluded repositories appear only as `matched_private: N`. Unmatched exclude entries appear only as a count.
 
 ## Output
 
-A normal run writes per-plugin SVGs, combined `profile.{light,dark}.svg` files, and `snippet.md` into `--out`. The CLI does not commit.
+A normal run writes per-plugin SVGs, combined `profile.{light,dark}.svg` files, and `snippet.md` into `--out`. Theme `both` writes light and dark files. Theme `light` or `dark` writes that theme only.
+
+The CLI does not commit. Use the [GitHub Action](action.md) when generated files should be pushed to `output.branch`.
+
+## Determinism
+
+If `--as-of` is omitted, the CLI freezes one instant at startup. Day buckets use the config `timezone`. Re-running with the same token data, config, and `--as-of` produces the same SVG bytes.

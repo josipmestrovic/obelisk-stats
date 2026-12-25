@@ -2,14 +2,14 @@
 
 The calendar card draws the rebuilt contribution grid.
 
+The plugin always renders. Calendar has no `include` / `exclude` row ids. The full grid is always drawn.
+
 ## Options
 
 | Field | Default | Notes |
 | --- | --- | --- |
 | `style` | `isometric` | `isometric` or `flat` |
 | `exclude_repos` | `[]` | Unioned with the global exclude list |
-
-Calendar has no `include` / `exclude` row ids. The full grid is always drawn.
 
 ## Layout
 
@@ -24,3 +24,5 @@ Per-repository commits, issues opened, pull requests opened, and pull request re
 ## Privacy
 
 The grid shows contribution intensity only. It never labels repositories.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).

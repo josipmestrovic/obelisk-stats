@@ -1,8 +1,16 @@
 # Changelog
 
-All notable changes to this project are documented in this file by hand. This repository does not create tags or releases from CI.
+All notable changes to this project are documented in this file by hand. This repository does not create tags or releases from CI. A human writes the release heading, tag, and GitHub Release. See [`docs/release.md`](docs/release.md).
 
 ## Unreleased
+
+These notes cover the v1 work through Phase 5. They stay under **Unreleased** until a human publishes a release.
+
+### Filter features
+
+- Per-card `include` / `exclude` on commits, activity, repositories, community, streaks, achievements, languages, and stargazers. If both keys are set, `include` wins and the loader warns.
+- Languages `show_percentages: false` renders a ranked list of labels with no percentage numbers and no percentage bars. Languages `groups` merge member languages before sorting.
+- Global and per-plugin `exclude_repos` drop matching repositories from rebuilt aggregates. Matching happens before redaction. Private matches and unmatched entries are reported as counts only.
 
 ### Added
 
@@ -10,4 +18,12 @@ All notable changes to this project are documented in this file by hand. This re
 - Phase 2 data layer: config loader, full JSON Schema, static GraphQL queries, `exclude_repos`, privacy redaction, and sentinel tests.
 - Phase 2 review fixes: language pagination, star history clipped to `as_of`, deterministic sorts, and privacy-safe error messages.
 - Phase 3 renderer: plugin card models, include/exclude filters, languages groups and `show_percentages`, deterministic SVG cards, README snippet, snapshot tests, and per-plugin docs.
+- Phase 3 review fixes: locale-independent sorts, layout, and empty-state cards.
 - Phase 4 CLI and Action: full CLI flags, composite Action build/run/commit steps, privacy-safe dry-run report, generated file writes, and sentinel tests for logs, dry-run, outputs, and commit messages.
+- Phase 5 documentation: final README, config/privacy/CLI/Action/plugin docs, migration notes, profile-repo PR plan, and manual release instructions.
+
+### Documentation
+
+- README now includes install and usage, privacy summary, plugin index, example config, Action snippet, and attribution.
+- Migration notes map the current profile plugin list onto Obelisk config.
+- Release instructions keep tagging and GitHub Releases human-only.

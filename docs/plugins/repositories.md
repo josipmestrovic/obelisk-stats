@@ -2,6 +2,8 @@
 
 The repositories card shows summary counts and optional public repository cards.
 
+The plugin always renders. `include` / `exclude` choose rows and whether public cards appear.
+
 ## Item ids
 
 | Id | Meaning |
@@ -21,6 +23,8 @@ plugins:
     exclude: [cards]
 ```
 
+Optional `exclude_repos` is unioned with the global list for this plugin only.
+
 ## Cards
 
 Cards list owned public remaining repositories only. Private repositories never get cards. `exclude_repos` removes public cards and reduces star and fork totals.
@@ -34,3 +38,5 @@ Owned and contributed repository records after `exclude_repos` and redaction.
 ## Privacy
 
 Private repository names, descriptions, URLs, topics, and owners never appear. When `include_private` is `true`, private repositories may change star and fork totals only.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).
