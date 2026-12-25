@@ -1,0 +1,42 @@
+user: josipmestrovic
+timezone: Europe/Zagreb
+include_private: false
+theme: both
+columns: 2
+exclude_repos:
+  - josipmestrovic/josipmestrovic
+  - josipmestrovic/obelisk-stats
+
+output:
+  branch: metrics
+  dir: .
+  commit_message: "Update Obelisk stats"
+
+plugins:
+  activity:
+    exclude: [contributed_to]
+
+  languages:
+    top: 8
+    show_percentages: false
+    exclude: [HTML, CSS, Shell, PLpgSQL, jq, Dockerfile]
+    groups:
+      "JS / TS": [JavaScript, TypeScript]
+
+  streaks: {}
+
+  calendar:
+    style: isometric
+
+  commits:
+    include: [avg_per_day]
+
+  repositories:
+    exclude: [cards]
+
+  community: {}
+
+  achievements:
+    exclude: [languages]
+
+  stargazers: {}
