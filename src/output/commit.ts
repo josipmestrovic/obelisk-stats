@@ -114,7 +114,7 @@ async function remoteBranchExists(
   token: string | undefined,
 ): Promise<boolean> {
   const listed = await runner.run(
-    ["ls-remote", "--exit-code", "--heads", "origin", branch],
+    ["ls-remote", "--exit-code", "--heads", "origin", `refs/heads/${branch}`],
     tokenEnv(token),
   );
   if (listed.code === 0) {
@@ -204,10 +204,22 @@ export async function commitGeneratedFiles(
   const removed = removeStaleGeneratedFiles(options.outputDir, options.files);
   await ensureIdentity(options.runner);
 
-  const relativeFiles = [...options.files, ...removed].map((name) =>
+  const relativeFiles = options.files.map((name) =>
     relativeOutputPath(options.workspace, options.outputDir, name),
   );
   await requireOk(options.runner, ["add", "--", ...relativeFiles]);
+  for (const name of removed) {
+    const rel = relativeOutputPath(options.workspace, options.outputDir, name);
+    const tracked = await options.runner.run([
+      "ls-files",
+      "--error-unmatch",
+      "--",
+      rel,
+    ]);
+    if (tracked.code === 0) {
+      await requireOk(options.runner, ["add", "--", rel]);
+    }
+  }
   await requireOk(options.runner, [
     "commit",
     "-m",

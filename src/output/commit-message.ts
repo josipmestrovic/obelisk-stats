@@ -15,7 +15,7 @@ function containsWholeToken(message: string, value: string): boolean {
     return false;
   }
   const pattern = new RegExp(
-    `(^|[^A-Za-z0-9_.-])${escapeRegExp(value)}([^A-Za-z0-9_.-]|$)`,
+    `(^|[^A-Za-z0-9_-])${escapeRegExp(value)}([^A-Za-z0-9_-]|$)`,
   );
   return pattern.test(message);
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -42,6 +42,15 @@ test("default commit message is allowed when a public repo name is only a substr
   });
 });
 
+test("commit message rejects a public repo name followed by a period", async () => {
+  const { dataset } = await loadFixtureDataset();
+  const values = commitMessageDataset(dataset, []);
+  assert.throws(
+    () => assertCommitMessageSafe("Updated public-hello.", values),
+    /Commit message must not contain repository data/,
+  );
+});
+
 test("commit message rejects a public nameWithOwner and a private sentinel", async () => {
   const { dataset } = await loadFixtureDataset({ include_private: true });
   const values = commitMessageDataset(dataset, ["PRIV_SENTINEL_REPO_9f3a"]);
@@ -82,6 +91,16 @@ test("output directory cannot escape the workspace", () => {
   assert.equal(
     resolveWorkspaceOutputDir(workspace, "assets"),
     join(workspace, "assets"),
+  );
+});
+
+test("output directory symlink cannot escape the workspace", () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-symlink-ws-"));
+  const outside = mkdtempSync(join(tmpdir(), "obelisk-symlink-out-"));
+  symlinkSync(outside, join(workspace, "assets"));
+  assert.throws(
+    () => resolveWorkspaceOutputDir(workspace, "assets"),
+    /Output directory must stay inside the workspace/,
   );
 });
 
@@ -190,6 +209,13 @@ test("existing output branch is checked out from FETCH_HEAD", async () => {
   assert.equal(
     log.some(
       (args) =>
+        args[0] === "ls-remote" && args.includes("refs/heads/metrics"),
+    ),
+    true,
+  );
+  assert.equal(
+    log.some(
+      (args) =>
         args[0] === "fetch" &&
         args.includes("+refs/heads/metrics:refs/remotes/origin/metrics"),
     ),
@@ -233,6 +259,9 @@ test("theme change deletes leftover generated SVGs", async () => {
       if (args[0] === "ls-remote") {
         return { code: 2 };
       }
+      if (args[0] === "ls-files") {
+        return { code: 0 };
+      }
       return { code: 0 };
     }, log),
     dryRun: false,
@@ -250,6 +279,58 @@ test("theme change deletes leftover generated SVGs", async () => {
   assert.equal(
     log.some((args) => args[0] === "add" && args.includes("out/profile.dark.svg")),
     true,
+  );
+});
+
+test("untracked stale generated files are deleted without git add", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "obelisk-untracked-stale-"));
+  const stagingDir = join(workspace, "staging");
+  const outputDir = join(workspace, "out");
+  const both = await generateObelisk({
+    configPath: writeTempConfig({ ...BASE_CONFIG, theme: "both" }),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  const light = await generateObelisk({
+    configPath: writeTempConfig({ ...BASE_CONFIG, theme: "light" }),
+    asOf: FIXTURE_AS_OF,
+    transport: createFixtureTransport(),
+    logger: createLogger({ write: () => undefined }),
+  });
+  assert.ok(both.rendered);
+  assert.ok(light.rendered);
+  writeOutputs(outputDir, both.rendered);
+  writeOutputs(stagingDir, light.rendered);
+  const log: string[][] = [];
+  const result = await commitGeneratedFiles({
+    runner: runnerWith((args) => {
+      if (args[0] === "config") {
+        return { code: 0, stdout: "set\n" };
+      }
+      if (args[0] === "ls-remote") {
+        return { code: 2 };
+      }
+      if (args[0] === "ls-files") {
+        return { code: 1 };
+      }
+      return { code: 0 };
+    }, log),
+    dryRun: false,
+    stagingDir,
+    outputDir,
+    files: [...Object.keys(light.rendered.files), "snippet.md"],
+    branch: "metrics",
+    commitMessage: "Update Obelisk stats",
+    githubToken: "ghp_fake_commit_token",
+    workspace,
+    requirePush: true,
+  });
+  assert.equal(result.changed, true);
+  assert.equal(result.committed, true);
+  assert.equal(
+    log.some((args) => args[0] === "add" && args.includes("out/profile.dark.svg")),
+    false,
   );
 });
 
