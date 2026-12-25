@@ -1,6 +1,6 @@
 THIRD PARTY NOTICES
 
-Obelisk includes or will include the following third-party material.
+Obelisk includes the following third-party material.
 
 --------------------------------------------------------------------------------
 Primer Octicons (star icon path)
@@ -43,6 +43,7 @@ Obelisk uses three ideas attributed to the Metrics project
 - the rank-letter concept (S/A/B/C)
 
 No Metrics source code is included. Obelisk does not scrape GitHub trophies.
+Achievement thresholds are original Obelisk numbers.
 
 --------------------------------------------------------------------------------
 yaml

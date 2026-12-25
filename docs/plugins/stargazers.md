@@ -2,6 +2,8 @@
 
 The stargazers card shows one unlabeled total and a sparkline.
 
+The plugin always renders. `include` / `exclude` choose whether the total, the sparkline, or both appear.
+
 ## Item ids
 
 | Id | Meaning |
@@ -19,14 +21,18 @@ plugins:
     include: [total, sparkline]
 ```
 
+Optional `exclude_repos` is unioned with the global list for this plugin only.
+
 ## Sparkline
 
 Buckets are monthly and timezone-aware. The series is unlabeled. There is no legend of repository names.
 
 ## Data source
 
-`starredAt` events from remaining repositories, addressed by GraphQL node id after the exclude step.
+`starredAt` events from remaining repositories, addressed by GraphQL node id after the exclude step. Events after `as_of` are omitted.
 
 ## Privacy
 
 When `include_private` is `true`, private stars are included in the same unlabeled total and sparkline. No per-repository private series is rendered. Private repository names never appear.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).

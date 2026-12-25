@@ -2,6 +2,8 @@
 
 The streaks card is computed from the rebuilt contribution calendar.
 
+The plugin always renders. `include` / `exclude` choose rows on the card.
+
 ## Item ids
 
 | Id | Meaning |
@@ -20,11 +22,15 @@ plugins:
     exclude: [active_days]
 ```
 
+Optional `exclude_repos` is unioned with the global list for this plugin only.
+
 ## Timezone
 
 Days are bucketed in the configured timezone. A contribution near midnight can fall on different calendar days in `UTC` and `Europe/Zagreb`.
 
 A day counts if remaining repositories had any counted contribution that day: commits, issues opened, pull requests opened, or pull request reviews.
+
+The CLI and Action freeze `as_of` once at startup. Streaks use that instant.
 
 ## Data source
 
@@ -33,3 +39,5 @@ The rebuilt calendar for the streaks plugin slice, after `exclude_repos` and `in
 ## Privacy
 
 The card shows counts only. It never lists repository names.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).

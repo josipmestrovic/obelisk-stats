@@ -2,7 +2,7 @@
 
 Obelisk reads `.github/obelisk.yml` and validates it against [`schema/obelisk.schema.json`](../schema/obelisk.schema.json).
 
-See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example.
+See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example. That file is the README example and is covered by the config loader tests.
 
 ## Root fields
 
@@ -14,10 +14,30 @@ See [`examples/obelisk.yml`](../examples/obelisk.yml) for a complete example.
 | `theme` | `both` | `light`, `dark`, or `both` |
 | `columns` | `2` | Combined profile layout, `1` or `2` |
 | `exclude_repos` | `[]` | Global repository exclusions |
-| `output.branch` | `metrics` | Output branch |
-| `output.dir` | `.` | Output directory |
-| `output.commit_message` | `Update Obelisk stats` | Commit message |
-| `plugins` | all enabled | Plugin objects keyed by plugin id |
+| `output.branch` | `metrics` | Output branch used by the Action commit step and snippet URLs |
+| `output.dir` | `.` | Output directory on the output branch. The Action requires a relative path that stays inside the workspace. The commit step also requires a real directory with no symbolic-link components |
+| `output.commit_message` | `Update Obelisk stats` | Commit message. Must not contain repository names from the dataset |
+| `plugins` | `{}` | Plugin objects keyed by plugin id |
+
+Unknown root keys fail schema validation.
+
+## Plugins
+
+Every plugin always renders. Omitting `plugins`, or omitting a plugin key, keeps that plugin enabled with defaults. There is no per-plugin enable flag.
+
+Combined profile cards stack plugins in this fixed order:
+
+1. `commits`
+2. `activity`
+3. `repositories`
+4. `community`
+5. `streaks`
+6. `achievements`
+7. `languages`
+8. `calendar`
+9. `stargazers`
+
+`include` / `exclude` hide rows or badges on a card. They do not remove the card.
 
 ## `exclude_repos`
 
@@ -30,6 +50,8 @@ Entries are `owner/name`, or a bare `name` that resolves to `user/name`. Matchin
 - Unmatched entries are reported as a count only. Their raw strings are not logged.
 
 Community totals stay account-level and are not reduced by `exclude_repos`.
+
+`exclude_repos` removes matching repositories from rebuilt commit, activity, streak, calendar, language, star, and repository aggregates. Calendar still draws the full grid from the remaining repositories.
 
 ## Plugin `include` / `exclude`
 
@@ -57,21 +79,56 @@ Canonical item ids:
 
 Unknown plugin keys and unknown item ids fail schema validation.
 
+Languages reuse the same helper on post-group labels.
+
 ## Languages
 
 | Field | Default | Notes |
 | --- | --- | --- |
 | `top` | `8` | Ranked list length, 1–20 |
 | `show_percentages` | `true` | When `false`, the card shows rank index and labels only |
-| `groups` | `{}` | Merge languages before sorting |
+| `groups` | omitted | Merge languages before sorting. Omit the key for no groups; an empty object fails schema validation |
 | `include` / `exclude` | unset | Applied to post-group labels |
+| `exclude_repos` | `[]` | Unioned with the global list for this plugin |
 
 A language may belong to at most one group. A group label must not collide with an ungrouped language name. After groups are applied, include/exclude labels must be a group label or a language that is not a group member.
 
+`show_percentages: false` hides percentage numbers and percentage bars. The ranked labels remain.
+
 ## Calendar
 
-`style` is `isometric` or `flat`. Default is `isometric`.
+| Field | Default | Notes |
+| --- | --- | --- |
+| `style` | `isometric` | `isometric` or `flat` |
+| `exclude_repos` | `[]` | Unioned with the global list for this plugin |
+
+Calendar has no `include` / `exclude` row ids.
 
 ## Achievements
 
-`show_locked` defaults to `false`.
+| Field | Default | Notes |
+| --- | --- | --- |
+| `include` / `exclude` | unset | Badge ids |
+| `exclude_repos` | `[]` | Unioned with the global list for this plugin |
+| `show_locked` | `false` | When `true`, badges below rank C still appear as locked |
+
+Thresholds are documented in [`docs/plugins/achievements.md`](plugins/achievements.md).
+
+## Determinism
+
+| Input | Role |
+| --- | --- |
+| `timezone` | Day buckets for commits, streaks, calendar, and the stargazer sparkline |
+| `--as-of` / Action `as_of` | Freeze instant. If omitted, the clock is read once at startup |
+
+Plugins and the renderer never read the clock. Contribution windows are clipped to `as_of`.
+
+## Output files
+
+A normal run writes:
+
+- `{plugin}.{light,dark}.svg` for each plugin and selected theme
+- `profile.{light,dark}.svg`
+- `snippet.md`
+
+The snippet uses `user`, `output.branch`, and `output.dir` to build `raw.githubusercontent.com` URLs for the profile repository `user/user`. When `output.dir` is `.`, the URLs point at the branch root.

@@ -2,6 +2,8 @@
 
 The languages card ranks GitHub language sizes from remaining repositories. In this card, frequency means language size in bytes.
 
+The plugin always renders. `include` / `exclude` choose labels after groups are applied.
+
 ## Pipeline
 
 1. Sum language byte sizes across remaining repositories. Private repositories contribute size only.
@@ -19,8 +21,9 @@ The languages card ranks GitHub language sizes from remaining repositories. In t
 | --- | --- | --- |
 | `top` | `8` | Ranked list length, 1–20 |
 | `show_percentages` | `true` | `false` shows rank index and label only |
-| `groups` | `{}` | Merge languages before sorting |
+| `groups` | omitted | Merge languages before sorting |
 | `include` / `exclude` | unset | Applied to post-group labels |
+| `exclude_repos` | `[]` | Unioned with the global list for this plugin |
 
 ```yaml
 plugins:
@@ -32,6 +35,8 @@ plugins:
       "JS / TS": [JavaScript, TypeScript]
 ```
 
+A group label must not collide with an ungrouped language name. After groups are applied, include/exclude labels must be a group label or a language that is not a group member. Omit `groups` when no merge is needed.
+
 ## Data source
 
 Language sizes on remaining repositories after `exclude_repos` and redaction.
@@ -39,3 +44,5 @@ Language sizes on remaining repositories after `exclude_repos` and redaction.
 ## Privacy
 
 Private repositories contribute byte sizes only. Private names never appear as labels.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).

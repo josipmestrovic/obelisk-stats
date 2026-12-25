@@ -1,6 +1,6 @@
 # Privacy
 
-Private repository names, descriptions, URLs, topics, and owners must never appear in SVGs, snippets, logs, commit messages, action outputs, or dry-run reports.
+Private repository names, descriptions, URLs, topics, and owners must never appear in SVGs, snippets, logs, commit messages, Action outputs, or dry-run reports.
 
 ## Boundary
 
@@ -12,9 +12,12 @@ Pipeline order:
 2. Fetch GitHub data with static GraphQL queries
 3. Apply `exclude_repos` while raw names still exist
 4. Redact remaining private repositories into opaque numeric buckets
-5. Log only after redaction, through `src/privacy/log.ts`
+5. Run plugins on the privacy-safe dataset
+6. Log only after redaction, through `src/privacy/log.ts`
 
 After redaction, a private repository keeps counts, language sizes, star events, and contribution days. It does not keep a name, description, URL, topics, or owner.
+
+Display filters (`include` / `exclude`, `groups`, `show_percentages`) run in plugins, after redaction. Those filters operate on public item ids and language labels.
 
 ## `include_private`
 
@@ -31,14 +34,20 @@ Public excluded repository names may be listed. Config files may contain private
 
 Dry-run reports, Action outputs, and commit messages follow the same rule. Action outputs expose exclusion counts and hidden plugin item ids only.
 
+The commit message is `output.commit_message`, or `Update Obelisk stats`. The Action generate step rejects a commit message that contains a private identifier or a public repository name from the dataset. Private identifiers match as substrings. Public `owner/name` values match as substrings. Bare public names match as whole tokens. A period is a token boundary unless the repository name itself contains a dot, so a bare name does not match inside a dotted filename.
+
 ## Logging
 
 All runtime log lines go through `src/privacy/log.ts`. The logger scans each line for private identifiers collected from the fetched dataset and replaces any match before the line is stored or written.
 
-Fetch progress is logged only after redaction.
+Fetch progress is logged only after redaction. Token values are never logged.
 
 ## GraphQL
 
 Every operation is a static string in `src/github/queries.ts`. Repository-specific follow-up queries use node ids collected from earlier queries. Private names are never interpolated into query text.
 
 See [`docs/data-fetched.md`](data-fetched.md) for every GraphQL field requested.
+
+## Tests
+
+Fixture sentinels `PRIV_SENTINEL_REPO_9f3a`, `PRIV_SENTINEL_DESC_9f3a`, `PRIV_SENTINEL_TOPIC_9f3a`, and `PRIV_SENTINEL_OWNER_9f3a` are asserted absent from the redacted dataset, logs, SVGs, snippets, dry-run reports, Action outputs, and commit messages.

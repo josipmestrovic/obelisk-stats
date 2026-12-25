@@ -2,6 +2,8 @@
 
 Achievements are computed from aggregates. Rank letter is the highest threshold met. Below C, the badge is omitted unless `show_locked` is `true` (default `false`).
 
+The plugin always renders. `include` / `exclude` choose badges on the card.
+
 ## Item ids
 
 | Id | Meaning |
@@ -39,6 +41,8 @@ plugins:
     show_locked: false
 ```
 
+Optional `exclude_repos` is unioned with the global list for this plugin only.
+
 ## Data source
 
 Achievements plugin aggregates after `exclude_repos` and redaction. Language count uses the same `groups` map as the languages plugin.
@@ -48,3 +52,5 @@ Achievements plugin aggregates after `exclude_repos` and redaction. Language cou
 Badges show public labels and numbers only. Private repositories may change the underlying counts when `include_private` is `true`.
 
 If every selected badge is below rank C and `show_locked` is `false`, the card shows `No ranked achievements`.
+
+See [`docs/configuration.md`](../configuration.md) and [`docs/privacy.md`](../privacy.md).
